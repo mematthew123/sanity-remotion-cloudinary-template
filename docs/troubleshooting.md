@@ -51,7 +51,9 @@ Pinned to a single version via `pnpm.overrides` in the root `package.json`. If w
 
 ## Render fails with `No sandbox snapshot found`
 
-The render route resumes a sandbox from a snapshot id stored in Vercel Blob during the build. If it's missing, the build step didn't run — confirm `apps/web/vercel.json`'s `buildCommand` is `cd ../.. && pnpm --filter @template/web vercel-build`, and that the Vercel build log shows a line like `[snapshot] saved: <id>`. If that line is missing, the snapshot script errored — scroll up in the build log for the cause (most often a missing `BLOB_READ_WRITE_TOKEN` at build time, meaning the Blob store isn't connected yet).
+The render route resumes a sandbox from a snapshot id stored in Vercel Blob during the build. If it's missing, the build step didn't run — confirm `apps/web/vercel.json`'s `buildCommand` is `cd ../.. && pnpm --filter @template/web vercel-build`, and that the Vercel build log shows a line like `[snapshot] saved: <id>`. If that line is missing, the snapshot script errored — scroll up in the build log for the cause (most often a missing `BLOB_READ_WRITE_TOKEN` at build time, meaning the Blob store isn't connected yet). A production build fails outright when the snapshot step errors; a preview build only logs `[snapshot] failed on a preview deployment` and deploys without one.
+
+If the record exists but restoring the snapshot fails, the snapshot is gone: preview snapshots expire after 7 days, and only the 3 newest production snapshots are kept (counted by build time, so unpromoted production builds count too). Redeploy to create a fresh one.
 
 ## First render after a deploy is slow
 
@@ -63,7 +65,7 @@ The route stages with `access: 'public'` so Cloudinary can fetch the Blob URL di
 
 ## Sandbox creation times out / hits concurrency limit
 
-Vercel Sandbox concurrency is 10 on Hobby and 2000 on Pro/Enterprise. If renders block for a long time before starting, you're likely hitting the concurrency cap (each render holds a slot until `sandbox.stop()` runs in the `finally`). Set up [Vercel Spend Management](https://vercel.com/docs/accounts/spend-management) and either rate-limit the trigger or upgrade the plan.
+Vercel Sandbox concurrency is 10 on Hobby and 10,000 on Pro/Enterprise ([Sandbox pricing and limits](https://vercel.com/docs/sandbox/pricing)). If renders block for a long time before starting, you're likely hitting the concurrency cap (each render holds a slot until `sandbox.stop()` runs in the `finally`). Set up [Vercel Spend Management](https://vercel.com/docs/accounts/spend-management) and either rate-limit the trigger or upgrade the plan.
 
 ## `/ask` returns 404 or the nav link is missing
 

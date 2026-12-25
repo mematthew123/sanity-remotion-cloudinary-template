@@ -1,4 +1,4 @@
-import {head} from '@vercel/blob'
+import {BlobNotFoundError, head} from '@vercel/blob'
 import {Sandbox} from '@vercel/sandbox'
 
 const SANDBOX_TIMEOUT_MS = 5 * 60 * 1000
@@ -7,7 +7,7 @@ const snapshotBlobKey = () =>
   `snapshot-cache/${process.env.VERCEL_DEPLOYMENT_ID ?? 'local'}.json`
 
 // Resume a sandbox from the snapshot recorded at build time by
-// scripts/create-snapshot.ts. The snapshot already contains the Remotion bundle
+// scripts/create-snapshot.mts. The snapshot already contains the Remotion bundle
 // uploaded via addBundleToSandbox, so the render route skips the bundle step in
 // production and just renders inside the resumed sandbox.
 //
@@ -19,10 +19,13 @@ const snapshotBlobKey = () =>
 export async function restoreSnapshot({vcpus}: {vcpus?: number} = {}) {
   const blob = await head(snapshotBlobKey(), {
     token: process.env.BLOB_READ_WRITE_TOKEN,
+  }).catch((err) => {
+    if (err instanceof BlobNotFoundError) return null
+    throw err
   })
   if (!blob) {
     throw new Error(
-      'No sandbox snapshot found in Vercel Blob. The Vercel build should run `scripts/create-snapshot.ts` (see apps/web/vercel.json `buildCommand`).',
+      'No sandbox snapshot found in Vercel Blob. The Vercel build should run `scripts/create-snapshot.mts` (see apps/web/vercel.json `buildCommand`).',
     )
   }
 

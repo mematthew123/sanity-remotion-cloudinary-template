@@ -1,7 +1,7 @@
 import React from 'react'
 import {AbsoluteFill, Audio, Img, Sequence, interpolate, useCurrentFrame, useVideoConfig} from 'remotion'
 import {COLORS, type ArticleNarratedChunk, type ArticleNarratedProps} from '../types'
-import {NARRATED_TIMELINE as T} from '../timeline'
+import {NARRATED_TIMELINE as T, narratedFrames} from '../timeline'
 import {EASE, atFps, blockReveal, mix, tween} from '../motion'
 import '../fonts'
 
@@ -12,8 +12,9 @@ import '../fonts'
 // images (falling back to the main image), with broadcast chrome (progress
 // bar with chapter ticks, brand lockup), chapter cards on the H2 boundaries,
 // and intro/outro cards. Each chunk's MP3 still plays in its own <Sequence>
-// for exact audio timing; the total duration is computed by
-// `calculateMetadata` (registry.ts). Beat lengths live in NARRATED_TIMELINE.
+// for exact audio timing; `calculateMetadata` (registry.ts) and the sequences
+// share one frame layout, `narratedFrames` (timeline.ts). Beat lengths live in
+// NARRATED_TIMELINE.
 //
 // Narration starts on frame 0, so the intro and outro cards are overlays on
 // the timeline, never padding around it — caption timings depend on that.
@@ -403,14 +404,11 @@ export const ArticleNarrated: React.FC<ArticleNarratedProps> = ({
 
   // Walk the chunks once, computing each chunk's absolute start/end frame so the
   // b-roll, chapter cards and audio sequences all share one timeline.
-  let frameOffset = 0
-  const timedChunks: TimedChunk[] = chunks.map((chunk) => {
-    const chunkFrames = Math.max(1, Math.ceil(chunk.durationSeconds * fps))
-    const startFrame = frameOffset
-    const endFrame = frameOffset + chunkFrames
-    frameOffset = endFrame
-    return {...chunk, startFrame, endFrame}
-  })
+  const frames = narratedFrames(
+    chunks.map((chunk) => chunk.durationSeconds),
+    fps,
+  )
+  const timedChunks: TimedChunk[] = chunks.map((chunk, i) => ({...chunk, ...frames.chunks[i]}))
 
   const scenes = buildScenes(timedChunks, images, mainImageUrl, durationInFrames)
 

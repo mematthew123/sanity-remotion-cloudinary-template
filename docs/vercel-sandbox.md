@@ -24,7 +24,7 @@ On a Vercel deployment, OIDC auth is handled automatically — the CLI is only n
 The Blob store does two jobs:
 
 - holds each render's MP4 briefly so Cloudinary can fetch it by URL, then it's deleted
-- holds the sandbox **snapshot id** (a JSON blob keyed by `VERCEL_DEPLOYMENT_ID`) that the render route uses to skip cold-start setup
+- holds a small JSON **record of the sandbox snapshot id** (keyed by `VERCEL_DEPLOYMENT_ID`) that the render route uses to skip cold-start setup. The snapshot itself lives in Vercel Sandbox storage, not in Blob
 
 In your Vercel dashboard:
 
@@ -68,12 +68,18 @@ The `cd ../..` is required: Vercel runs the build from `apps/web/` (the project 
 1. Spawns a fresh Vercel Sandbox.
 2. Bundles the Remotion entry (`apps/web/remotion/index.ts`) with `remotion bundle`.
 3. Uploads the bundle into the sandbox with `addBundleToSandbox`.
-4. Takes a non-expiring sandbox snapshot.
-5. Stores its id in `snapshot-cache/<VERCEL_DEPLOYMENT_ID>.json` on Vercel Blob.
+4. Takes a sandbox snapshot. On production (`VERCEL_ENV=production`) it never expires; on preview deployments (and manual `pnpm create-snapshot` runs) it expires after 7 days.
+5. Stores `{snapshotId, env, createdAt}` in `snapshot-cache/<VERCEL_DEPLOYMENT_ID>.json` on Vercel Blob.
+6. On production, prunes: keeps the 3 newest production snapshots (so a rollback still has one to restore) and deletes older ones, along with their Blob records.
 
 At request time, `restore-snapshot.ts` reads that id and calls `Sandbox.create({source: {type: 'snapshot', snapshotId}})` — bringing sandbox boot down to ~seconds, with the Remotion bundle already inside.
 
-Each deploy gets a new `VERCEL_DEPLOYMENT_ID`, so each deploy gets its own snapshot. Old snapshots stay in Blob until you delete them.
+Each deploy gets a new `VERCEL_DEPLOYMENT_ID`, so each deploy gets its own snapshot. Two things are stored per deploy: the snapshot, in Vercel Sandbox storage (billed as Sandbox snapshot storage), and the JSON record pointing at it, in Blob. Deleting the Blob record does not delete the snapshot.
+
+- **Production** snapshots never expire, so a site that goes months without a redeploy keeps rendering. Only the newest 3 are kept. Pruning is best-effort: if it fails, the build logs a warning and carries on. "Newest" means by build time, not by which deployment is live: every production build that reaches the snapshot step counts, including ones that are never promoted or that fail later in the deploy. Rolling back to a production deployment older than the newest 3 — or leaving one live while 3 newer production builds pile up behind it — leaves it without a snapshot, and renders fail until you redeploy.
+- **Preview** snapshots expire after 7 days. Renders on a preview deployment older than that fail until you redeploy it. The expired snapshot's Blob record is left behind; it is a few bytes.
+- If the snapshot step fails on a **production** build, the deploy fails — there is no cold-start fallback on Vercel, so a production deploy without a snapshot could not render. On a **preview** build it logs a warning and the deploy succeeds; renders on that preview will fail with `No sandbox snapshot found`.
+- Records written before this behaviour existed have no `env` field and are never pruned. If you want those snapshots gone, delete them by hand with `(await Snapshot.get({snapshotId})).delete()` from `@vercel/sandbox`, then delete their Blob records. The same applies to a production record whose snapshot you deleted yourself: pruning cannot remove it and warns on each production build until the record is deleted.
 
 ## 5. Render
 
@@ -83,22 +89,23 @@ With a Blob store connected and the project deployed, trigger a render from Stud
 2. (local dev only) `bundleRemotionProject(...)` + `addBundleToSandbox(...)`.
 3. `renderMediaOnVercel({sandbox, compositionId, inputProps, codec: 'h264'})` → renders inside the sandbox.
 4. `uploadToVercelBlob({sandbox, ...})` → public URL on Vercel Blob.
-5. `cloudinary.uploader.upload(blobUrl, {eager: …, eager_async: false})` → canonical MP4 + eager variants on Cloudinary.
+5. `cloudinary.uploader.upload(blobUrl, {eager: …, eager_async: isLongForm})` → canonical MP4 on Cloudinary, plus the variants flagged `eager: true` in the registry (the rest, such as `site-mp4`, derive on first request). `eager_async` is `false` for promo/teaser, so their eager variants exist when the upload returns. It is `true` for `article-narrated`, so Cloudinary generates its eager variants in the background.
 6. `del(blobUrl)` → drops the Blob staging copy.
 7. `sandbox.stop()` (`finally`) → releases the slot.
 
-The route stays synchronous: callers get `status: 'ready'` + `cloudinaryUrl` back in the response.
+The route stays synchronous: callers get `status: 'ready'` + `cloudinaryUrl` back in the response. For `article-narrated`, the eager variants behind the URLs in `variants[]` may still be generating at that point.
 
 ## Keeping it in sync
 
 - **Changed a composition?** Just deploy — `vercel-build` rebuilds the bundle and writes a fresh snapshot.
 - **Bumped Remotion?** Same — the snapshot is rebuilt every deploy. Make sure all `@remotion/*` packages stay on the same version (see `apps/web/package.json` and `packages/video-core/package.json`).
+- **Keep `@vercel/sandbox` below 5** until `@remotion/vercel` supports it — `createSandbox()` still asks for `runtime: 'node24'` and installs system packages with `dnf`, and v5 drops that runtime option and defaults to an Ubuntu image.
 
 ## Limits & costs
 
-- Vercel Sandbox concurrency: **10** simultaneous renders on Hobby, **2000** on Pro/Enterprise.
-- Sandbox runtime: 45 min on Hobby, 5 h on Pro/Enterprise (this template stays well under).
-- The Vercel function calling into the sandbox itself can run up to 800 s; the route is capped at `maxDuration = 800` (narrated renders take 5–7 min).
+- Vercel Sandbox concurrency: **10** simultaneous renders on Hobby, **10,000** on Pro/Enterprise ([Sandbox pricing and limits](https://vercel.com/docs/sandbox/pricing)).
+- Sandbox runtime: 45 min on Hobby, 24 h on Pro/Enterprise (this template stays well under).
+- The Vercel function calling into the sandbox itself can run up to 800 s ([Function limits](https://vercel.com/docs/functions/limitations)); the route is capped at `maxDuration = 800` (narrated renders take 5–7 min).
 - Blob, function, and sandbox usage are all billed by Vercel. Enable [Vercel Spend Management](https://vercel.com/docs/accounts/spend-management) before exposing the render trigger publicly.
 
 ## Notes & tradeoffs

@@ -32,6 +32,9 @@ Newsletter, Brand voice) are optional / deploy-only.
   fail — see [`docs/plans-and-costs.md`](./docs/plans-and-costs.md#vercel--only-for-the-hosted-deployment)).
   **Local rendering needs no Vercel account at all** — it falls back to headless
   Chromium on your machine.
+- A **Remotion licence** that fits you — free for individuals, for-profit
+  companies of up to 3 employees, non-profits, and evaluation; larger companies
+  need a company licence. See [remotion.dev/docs/license](https://www.remotion.dev/docs/license).
 
 > The first local render downloads a headless Chromium for Remotion (one-time,
 > a few hundred MB). Long-form narrated renders are CPU-bound and slow on a
