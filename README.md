@@ -75,6 +75,7 @@ Deeper guides live in [`docs/`](./docs/):
 - A [Sanity](https://www.sanity.io/) project + dataset, and an **Editor** API token (write access)
 - A [Cloudinary](https://cloudinary.com/) account (cloud name + API key/secret)
 - **(Only to deploy the hosted app)** A [Vercel](https://vercel.com/) account — host `apps/web` and connect a [Blob store](https://vercel.com/docs/storage/vercel-blob) for the sandbox renderer. **Not needed to run locally**, where renders fall back to headless Chromium on your machine. See [docs/vercel-sandbox.md](./docs/vercel-sandbox.md)
+- A **Remotion licence** that fits you. Remotion is free for individuals, for-profit companies of up to 3 employees, non-profits, and evaluation; larger companies need a company licence. This repo's MIT licence covers the template code only. See [remotion.dev/docs/license](https://www.remotion.dev/docs/license)
 
 ## Getting Started
 
@@ -152,7 +153,7 @@ Deploy `apps/web` to Vercel with the project root set to `apps/web` (the include
 ## Customizing
 
 - **Add a composition:** create `packages/video-core/src/compositions/Foo.tsx`, register it in `COMPOSITIONS` (`registry.ts`) and `COMPOSITION_COMPONENTS` (`registry-components.ts`), export it from `index.ts`, then add a render action (or extend the existing ones) in `apps/studio/src/actions/renderVideo.tsx`. Locally, restart `pnpm dev:web` so the next render rebundles. On Vercel, redeploy — the build-time snapshot refreshes automatically.
-- **Change the look:** edit the palette in `packages/video-core/src/types.ts` (`COLORS`). Per-composition style constants (shadows, sizing) live inline in each composition file (e.g. `SHADOW` in `compositions/ArticlePromo.tsx`).
+- **Change the look:** edit the palette in `packages/video-core/src/types.ts` (`COLORS`). Per-composition style constants (sizing, tracking) live inline in each composition file (e.g. `MARGIN` in `compositions/ArticlePromo.tsx`).
 - **Change the source content:** the compositions render from `ArticleVideoProps` (`types.ts`). Adjust that schema, the `post` schema, and the field mapping in the Studio render action together.
 
 ---

@@ -72,3 +72,33 @@ export const NARRATED_TIMELINE = {
 export function posterSecondsOf(timeline: {poster: number}): number {
   return timeline.poster / AUTHORED_FPS
 }
+
+export const NARRATED_MIN_FRAMES = 30
+
+export function narratedFrames(
+  chunkSeconds: readonly number[],
+  fps: number,
+): {durationInFrames: number; chunks: {startFrame: number; endFrame: number}[]} {
+  const seconds = chunkSeconds.map((s) => (Number.isFinite(s) && s > 0 ? s : 0))
+  const count = seconds.length
+  const totalSeconds = seconds.reduce((sum, s) => sum + s, 0)
+  const durationInFrames = Math.max(NARRATED_MIN_FRAMES, Math.ceil(totalSeconds * fps), count)
+
+  const chunks: {startFrame: number; endFrame: number}[] = []
+  let startFrame = 0
+  let elapsed = 0
+  for (let i = 0; i < count; i++) {
+    elapsed += seconds[i]
+    const remaining = count - 1 - i
+    const endFrame =
+      remaining === 0
+        ? durationInFrames
+        : Math.min(
+            Math.max(Math.round(elapsed * fps), startFrame + 1),
+            durationInFrames - remaining,
+          )
+    chunks.push({startFrame, endFrame})
+    startFrame = endFrame
+  }
+  return {durationInFrames, chunks}
+}

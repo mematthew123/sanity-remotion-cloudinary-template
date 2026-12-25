@@ -6,6 +6,7 @@
 - A **Sanity** project + dataset, and an **Editor** API token (see [Sanity token](#sanity-token) — this is the #1 setup pitfall)
 - A **Cloudinary** account (cloud name + API key + API secret)
 - A **Vercel** account — **only for the hosted deployment** (and for exercising the Vercel Sandbox render path locally). Connect a [Blob store](https://vercel.com/docs/storage/vercel-blob) to the project; see [vercel-sandbox.md](./vercel-sandbox.md). **Not required to run locally** — with no `BLOB_READ_WRITE_TOKEN` set, the render route falls back to headless Chromium on your machine, so Sanity + Cloudinary alone is a complete local render loop.
+- A **Remotion licence** that fits you — free for individuals, for-profit companies of up to 3 employees, non-profits, and evaluation; larger companies need a company licence. See [remotion.dev/docs/license](https://www.remotion.dev/docs/license) and [Plans & costs → Remotion](./plans-and-costs.md#remotion--free-for-individuals-and-small-teams).
 
 ## Two env prefixes (don't mix them)
 

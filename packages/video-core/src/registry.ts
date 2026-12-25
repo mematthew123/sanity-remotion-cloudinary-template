@@ -10,6 +10,7 @@ import {
   NARRATED_TIMELINE,
   PROMO_TIMELINE,
   TEASER_TIMELINE,
+  narratedFrames,
   posterSecondsOf,
 } from './timeline'
 
@@ -206,6 +207,8 @@ const articleDefaultProps: ArticleVideoProps = {
     'Why rendering ahead of time keeps winning — speed, simplicity, and a smaller surface to break.',
 }
 
+const NARRATED_FPS = 30
+
 export const COMPOSITIONS: ReadonlyArray<CompositionMeta> = [
   {
     id: 'article-promo',
@@ -244,7 +247,7 @@ export const COMPOSITIONS: ReadonlyArray<CompositionMeta> = [
     label: 'Article Narrated',
     description: '720p long-form reading of the post body, with TTS narration (Cloudinary upscales to 1080p for YouTube)',
     sourceType: 'post',
-    fps: 30,
+    fps: NARRATED_FPS,
     // Rendered at 720p (not 1080p) because each frame on the Vercel Sandbox
     // is CPU-bound — 720p frames are ~2.25× cheaper than 1080p, which is the
     // difference between finishing inside `maxDuration` and stalling. The
@@ -317,12 +320,10 @@ export const COMPOSITIONS: ReadonlyArray<CompositionMeta> = [
     } satisfies ArticleNarratedProps,
     variantIds: [...SITE_BASE, ...LONG_FORM_BASE],
     calculateMetadata: (async ({props}) => {
-      const total = (props.chunks ?? []).reduce(
-        (sum: number, c: {durationSeconds?: number}) => sum + (c.durationSeconds ?? 0),
-        0,
+      const {durationInFrames} = narratedFrames(
+        (props.chunks ?? []).map((c: {durationSeconds?: number}) => c.durationSeconds ?? 0),
+        NARRATED_FPS,
       )
-      // Floor at 30 frames (1s @ 30fps) so empty-chunk renders don't divide-by-zero.
-      const durationInFrames = Math.max(30, Math.ceil(total * 30))
       return {durationInFrames}
     }) as CalculateMetadataFunction<ArticleNarratedProps>,
   },
