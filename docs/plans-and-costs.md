@@ -14,7 +14,7 @@ Every external service this template touches, what it's for, and what it costs. 
 | **Resend** | Newsletter sends, broadcasts, signup audience | ✅ Yes | At list size / send volume | Pro — $20/mo |
 | **Sanity Context** | Knowledge Base + MCP endpoints behind `/ask` (optional, beta) | Beta — check limits | Not published yet | — |
 | **Vercel AI Gateway** | Routes Claude Haiku 4.5, which answers `/ask` questions (optional) | ❌ Free tier excludes this model | Every question | Paid gateway credits (Haiku 4.5: $1 / $5 per 1M input/output tokens) |
-| **Upstash Redis** | Durable rate limits for `/ask` and newsletter signup (optional; in-memory fallback) | ✅ Yes | High request volume | Pay-as-you-go |
+| **Upstash Redis** | Durable rate limits for `/ask`, newsletter signup and the render route (optional; in-memory fallback) | ✅ Yes | High request volume | Pay-as-you-go |
 | **ElevenLabs** | TTS for the `article-narrated` composition (optional) | ❌ No (no free commercial use) | Any real/commercial use | Starter — ~$5/mo |
 
 **You can run the whole core loop free.** With only **Sanity** and **Cloudinary** configured — both have genuinely usable free tiers — the render route renders with headless Chromium **on your own machine** and uploads straight to Cloudinary, so you can clone, render a video, and see it play on the site **without a Vercel account at all** (see [Vercel](#vercel--only-for-the-hosted-deployment) below). **Vercel Pro becomes the floor only when you deploy the hosted app**, where renders move into a Vercel Sandbox. The two *content features* that need paid plans — Sanity Assist and ElevenLabs — are documented in [configuration.md → Optional / paid features](./configuration.md#optional--paid-features) and degrade gracefully when absent.

@@ -37,9 +37,25 @@ You only hit this on a **Vercel deployment** that has no Blob store: the deploye
 
 **Locally you won't see this error** — with no `BLOB_READ_WRITE_TOKEN`, the route falls back to rendering with headless Chromium on your machine (set `LOCAL_RENDER=true` to force that path even when a Blob token is present). To use the Sandbox locally instead, pull a Blob token: `cd apps/web && vercel link && vercel env pull`.
 
+## Render returns 400 `... is not an allowed media URL`
+
+The route only renders images and audio from this project's Sanity CDN and this Cloudinary cloud. If your content uses another source (a Cloudinary custom delivery hostname, an external image host), add its hostname to `RENDER_ALLOWED_MEDIA_HOSTS` in `apps/web/.env.local`. Also check that `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET` and `CLOUDINARY_CLOUD_NAME` on the web app match the project the Studio is using. See [configuration.md](./configuration.md#render-limits-and-allowed-media-urls).
+
+## Render returns 400 `Missing postId` or `No post found for postId`
+
+Every render must name an existing `post` (published or draft) in the web app's project and dataset. The Studio actions always send it; a direct API call must too.
+
+## Render returns 429 `Too many render requests`
+
+The route allows 10 renders per credential per 10 minutes. Wait and retry, or raise `limitRender` in `apps/web/app/api/video/render/route.ts`.
+
 ## Render shows `failed` with no obvious error
 
 The render route arms a **soft timeout** at `maxDuration - 80` seconds (~720 s) in `apps/web/app/api/video/render/route.ts`. If a render runs past it, the route stops waiting, patches the `video` doc to `status: failed` with an `errorMessage` noting the timeout, and releases the sandbox. A render that silently lands on `failed` has most likely hit this — narrated renders (the longest) are the usual culprits. Fix: shorten the post body, switch to a faster ElevenLabs voice (Flash/Turbo), or render the narrated composition on a Vercel deploy rather than a slower local machine.
+
+## Render returns `idempotent: true` with `status: rendering` but nothing is rendering
+
+The function was killed mid-render (crash, redeploy, or stopping the dev server), so the `video` doc is stuck in `rendering` or `uploading`. Until it is `maxDuration + 60` seconds old (~14 minutes) it still counts as in flight and blocks new renders of that post and template, even with `replace: true`. After that, the next render request for any post marks it `failed` and renders normally. To retry sooner, delete the stuck `video` doc (its `status` field is read-only in the Studio).
 
 ## `Remotion requires React.createContext` / Turbopack export errors
 
@@ -59,7 +75,7 @@ Each new deployment gets a new `VERCEL_DEPLOYMENT_ID`, so each gets its own snap
 
 ## Cloudinary upload fails to fetch the Vercel Blob output
 
-The route stages with `access: 'public'` so Cloudinary can fetch the Blob URL directly, then deletes the staging blob right after. If you see a Cloudinary fetch error before the delete step, double-check that the Blob store is the same one tied to `BLOB_READ_WRITE_TOKEN` and that the URL it returned is reachable from the public internet. The route deletes the Blob object after upload, so the public exposure is brief.
+The route stages with `access: 'public'` so Cloudinary can fetch the Blob URL directly, then deletes the staging blob (under `renders/`) right after. If you see a Cloudinary fetch error before the delete step, double-check that the Blob store is the same one tied to `BLOB_READ_WRITE_TOKEN` and that the URL it returned is reachable from the public internet. The route deletes the Blob object after upload, so the public exposure is brief.
 
 ## Sandbox creation times out / hits concurrency limit
 

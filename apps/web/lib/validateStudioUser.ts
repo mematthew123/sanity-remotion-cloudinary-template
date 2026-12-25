@@ -12,6 +12,8 @@ import {secureCompare} from './secureCompare'
 
 const API_VERSION = 'v2021-06-07'
 
+const PLACEHOLDER_SECRET = 'your_long_random_secret'
+
 // Roles allowed to trigger the editor routes (renders, voiceovers, newsletter
 // sends) — an allowlist, so an unknown role fails closed. `contributor` is
 // deliberately excluded: it can't publish, so it shouldn't be able to email the
@@ -64,6 +66,7 @@ async function isWriteCapableMember(userToken: string): Promise<boolean> {
   try {
     const res = await fetch(`https://${projectId}.api.sanity.io/${API_VERSION}/users/me`, {
       headers: {Authorization: `Bearer ${userToken}`},
+      signal: AbortSignal.timeout(5000),
     })
     if (!res.ok) {
       debug(`users/me → ${res.status} ${res.statusText}`, (await res.text()).slice(0, 300))
@@ -83,7 +86,8 @@ async function isWriteCapableMember(userToken: string): Promise<boolean> {
 
 /**
  * Authorize an incoming request from the Studio. Accepts, in order:
- *  1. the static server-side secret (timing-safe), if one is configured, or
+ *  1. the static server-side secret (timing-safe), if one is configured (the
+ *     `.env.local.example` placeholder value is ignored), or
  *  2. a Sanity user token belonging to a write-capable project member.
  * Returns false when no Authorization header is present. The secret is optional:
  * when unset, only the user-token path is available.
@@ -95,7 +99,7 @@ export async function authorizeStudioRequest(
   if (!authHeader) return false
 
   // Server-to-server fallback: exact match against the static secret (if set).
-  if (secret && secureCompare(authHeader, `Bearer ${secret}`)) return true
+  if (secret && secret !== PLACEHOLDER_SECRET && secureCompare(authHeader, `Bearer ${secret}`)) return true
 
   // Otherwise treat the bearer value as the editor's Sanity token.
   const token = authHeader.replace(/^Bearer\s+/i, '')

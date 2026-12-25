@@ -23,7 +23,7 @@ On a Vercel deployment, OIDC auth is handled automatically — the CLI is only n
 
 The Blob store does two jobs:
 
-- holds each render's MP4 briefly so Cloudinary can fetch it by URL, then it's deleted
+- holds each render's MP4 briefly under `renders/` so Cloudinary can fetch it by URL, then it's deleted
 - holds the sandbox **snapshot id** (a JSON blob keyed by `VERCEL_DEPLOYMENT_ID`) that the render route uses to skip cold-start setup
 
 In your Vercel dashboard:
@@ -82,10 +82,10 @@ With a Blob store connected and the project deployed, trigger a render from Stud
 1. `createSandbox()` (local dev) or `restoreSnapshot()` (Vercel) → returns a running sandbox.
 2. (local dev only) `bundleRemotionProject(...)` + `addBundleToSandbox(...)`.
 3. `renderMediaOnVercel({sandbox, compositionId, inputProps, codec: 'h264'})` → renders inside the sandbox.
-4. `uploadToVercelBlob({sandbox, ...})` → public URL on Vercel Blob.
+4. `uploadToVercelBlob({sandbox, blobPath, ...})` → public URL on Vercel Blob, at a unique `renders/…mp4` pathname chosen before the upload.
 5. `cloudinary.uploader.upload(blobUrl, {eager: …, eager_async: false})` → canonical MP4 + eager variants on Cloudinary.
-6. `del(blobUrl)` → drops the Blob staging copy.
-7. `sandbox.stop()` (`finally`) → releases the slot.
+6. `del(blobPath)` → drops the Blob staging copy.
+7. `sandbox.stop()` (`finally`) → releases the slot. If the staging copy is still there (the render failed, or step 6 failed), it is deleted again here, after waiting (up to 20 s) for the sandbox to be fully stopped.
 
 The route stays synchronous: callers get `status: 'ready'` + `cloudinaryUrl` back in the response.
 
@@ -103,7 +103,7 @@ The route stays synchronous: callers get `status: 'ready'` + `cloudinaryUrl` bac
 
 ## Notes & tradeoffs
 
-- **Public output, briefly.** Cloudinary needs a public URL to fetch the render; `access: 'public'` on `uploadToVercelBlob` provides one. The route deletes the Blob object right after Cloudinary uploads, so the public exposure is brief. If your security model can't tolerate that gap, buffer the MP4 into the Node process and stream it into Cloudinary instead.
+- **Public output, briefly.** Cloudinary needs a public URL to fetch the render; `access: 'public'` on `uploadToVercelBlob` provides one. The route deletes the Blob object right after Cloudinary uploads, so the public exposure is brief. If the function is killed before it can delete, the next sandbox render sweeps it: every `renders/` object older than `maxDuration + 60` s is deleted, best-effort. Don't keep anything else under `renders/` in this Blob store. If your security model can't tolerate that gap, buffer the MP4 into the Node process and stream it into Cloudinary instead.
 - **Cloudinary is canonical.** Variants (`eagerTransformsFor`, `snapshotVariants`) all derive from the Cloudinary copy. Vercel Blob is staging only.
 
 See [troubleshooting.md](./troubleshooting.md) for common Vercel Sandbox failure modes.
