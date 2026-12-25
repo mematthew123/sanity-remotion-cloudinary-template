@@ -5,7 +5,7 @@ import {
   renderMediaOnVercel,
   uploadToVercelBlob,
 } from '@remotion/vercel'
-import {del as deleteBlob, list as listBlobs} from '@vercel/blob'
+import {del as deleteBlob} from '@vercel/blob'
 import {createClient} from '@sanity/client'
 import {v2 as cloudinary} from 'cloudinary'
 // Import from /registry, not the barrel: the barrel re-exports Remotion
@@ -24,13 +24,19 @@ import {join} from 'node:path'
 import {makeCancelSignal} from '@remotion/renderer'
 
 import {bundleRemotionProject, renderLocally} from './helpers'
+import {
+  canonicalPostId,
+  renderFilename,
+  stagedRenderPath,
+  stagingPrefix,
+  sweepStaleStagedRenders,
+} from './render-assets'
 import {restoreSnapshot} from './restore-snapshot'
 
 export const maxDuration = 800 // Vercel Pro ceiling. Narrated renders take ~5-7 min; promo/teaser <60s.
 
 const SOFT_DEADLINE_MS = (maxDuration - 80) * 1000
 const STALE_AFTER_MS = (maxDuration + 60) * 1000
-const BLOB_STAGING_PREFIX = 'renders/'
 
 const RENDER_SECRET = process.env.VIDEO_RENDER_SECRET
 
@@ -64,15 +70,6 @@ function isStaleInFlight(doc: ExistingVideo): boolean {
   const startedAt = doc.renderStartedAt ? Date.parse(doc.renderStartedAt) : NaN
   const ageMs = Number.isNaN(startedAt) ? Infinity : Date.now() - startedAt
   return ageMs > STALE_AFTER_MS
-}
-
-async function sweepStaleStagedRenders(token: string) {
-  const cutoff = Date.now() - STALE_AFTER_MS
-  const {blobs} = await listBlobs({prefix: BLOB_STAGING_PREFIX, token})
-  const stale = blobs.filter((blob) => blob.uploadedAt.getTime() < cutoff).map((blob) => blob.url)
-  if (stale.length > 0) {
-    await deleteBlob(stale, {token})
-  }
 }
 
 export async function POST(req: NextRequest) {
@@ -154,7 +151,7 @@ export async function POST(req: NextRequest) {
     // the request body: the composition defines its size, and duration can be
     // data-driven (`calculateMetadata`), so only the output knows it.
     const {compositionId, inputProps} = body
-    const postId: unknown = body.postId
+    const postId = canonicalPostId(body.postId)
     const replace = body.replace === true
 
     if (!compositionId) {
@@ -186,7 +183,7 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    if (typeof postId !== 'string' || !postId) {
+    if (!postId) {
       return refunded({error: 'Missing postId'}, 400)
     }
     const postExists = await sanityClient.fetch<boolean>(
@@ -262,10 +259,7 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // One Cloudinary asset per post + composition: the public_id is the full
-    // post id plus the composition id, so a re-render (even after a title
-    // change) overwrites its own asset and two posts never collide.
-    const filename = `${postId}-${compositionId}`.replace(/[^a-zA-Z0-9_-]/g, '-')
+    const filename = renderFilename(postId, compositionId)
 
     // Narrated renders are CPU-bound, so give them 8 vCPU on the sandbox to
     // render frames in parallel; promo/teaser stay on the default.
@@ -326,13 +320,14 @@ export async function POST(req: NextRequest) {
         throw new Error('BLOB_READ_WRITE_TOKEN required for the Vercel Sandbox render path')
       }
 
+      const prefix = stagingPrefix(projectId, dataset)
+      const sweep = sweepStaleStagedRenders(BLOB_TOKEN, prefix, Date.now() - STALE_AFTER_MS)
+        .catch((error) => console.warn('Failed to sweep stale render staging blobs:', error))
+      after(() => sweep)
+
       // Spin up a Vercel Sandbox. On Vercel resume from the build-time snapshot
       // (fast, includes the bundle); locally create a fresh one and add the
       // bundle per request.
-      sweepStaleStagedRenders(BLOB_TOKEN).catch((sweepError) =>
-        console.warn('Failed to sweep stale render staging blobs:', sweepError),
-      )
-
       sandboxPromise = process.env.VERCEL
         ? restoreSnapshot({vcpus: sandboxVcpus})
         : createSandbox()
@@ -376,7 +371,7 @@ export async function POST(req: NextRequest) {
 
       // Stage the MP4 on Vercel Blob with a public URL so Cloudinary can fetch
       // it directly.
-      stagedBlobPath = `${BLOB_STAGING_PREFIX}${sanityDocId}-${randomUUID()}.mp4`
+      stagedBlobPath = stagedRenderPath(prefix)
       const {url: stagedBlobUrl} = await beforeDeadline(
         'blob-staging',
         uploadToVercelBlob({

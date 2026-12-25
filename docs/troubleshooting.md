@@ -75,7 +75,7 @@ Each new deployment gets a new `VERCEL_DEPLOYMENT_ID`, so each gets its own snap
 
 ## Cloudinary upload fails to fetch the Vercel Blob output
 
-The route stages with `access: 'public'` so Cloudinary can fetch the Blob URL directly, then deletes the staging blob (under `renders/`) right after. If you see a Cloudinary fetch error before the delete step, double-check that the Blob store is the same one tied to `BLOB_READ_WRITE_TOKEN` and that the URL it returned is reachable from the public internet. The route deletes the Blob object after upload, so the public exposure is brief.
+The route stages with `access: 'public'` so Cloudinary can fetch the Blob URL directly, then deletes the staging blob (under `sanity-remotion/staging/<projectId>/<dataset>/`) right after. If you see a Cloudinary fetch error before the delete step, double-check that the Blob store is the same one tied to `BLOB_READ_WRITE_TOKEN` and that the URL it returned is reachable from the public internet. The route deletes the Blob object after upload, so the public exposure is brief.
 
 ## Sandbox creation times out / hits concurrency limit
 

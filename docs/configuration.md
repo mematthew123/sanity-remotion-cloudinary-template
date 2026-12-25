@@ -77,7 +77,7 @@ The Studio config sets `auth: {loginMethod: 'token'}` so the session token is st
 
 The render route checks two things beyond auth and the Zod schema:
 
-- **`postId` is required** and must be a `post` that exists, published or as a draft. Otherwise the route returns 400.
+- **`postId` is required** and must be a `post` that exists, published or as a draft. Otherwise the route returns 400. The route strips a leading `drafts.` so both forms share one render, post reference and Cloudinary asset.
 - **Every media URL in `inputProps`** (`mainImageUrl`, `chunks[].audioUrl`, `images[].url`) must be `https` and point at this project's Sanity CDN (`cdn.sanity.io/images/<projectId>/<dataset>/` or `/files/...`) or this Cloudinary cloud (`res.cloudinary.com/<CLOUDINARY_CLOUD_NAME>/`). Anything else returns 400 naming the field. An empty `audioUrl` is skipped. To allow other sources, such as a Cloudinary custom delivery hostname or an external image host, list the hostnames in `RENDER_ALLOWED_MEDIA_HOSTS` (comma-separated); any `https` path on those hosts is then accepted.
 
 The route is also **rate limited**: 10 renders per credential (the bearer token, hashed) per 10 minutes, then 429. Requests that don't start a render, meaning 400s and idempotent short-circuits, don't count. Without Upstash/KV credentials the count is kept in memory per server instance, so on Vercel it is only a real bound once `KV_REST_API_URL` / `KV_REST_API_TOKEN` are set. To change the limit, edit `limitRender` in `apps/web/app/api/video/render/route.ts`.
