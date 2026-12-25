@@ -19,7 +19,7 @@ export default async function PlaygroundPage() {
   );
 
   return (
-    <div className='mx-auto max-w-5xl px-6 py-20'>
+    <div className='mx-auto max-w-6xl px-6 py-20'>
       <header className='mb-14 border-b border-foreground/10 pb-10'>
         <span className='font-mono text-[0.7rem] tracking-[0.25em] text-accent uppercase'>
           One render · infinite derivations

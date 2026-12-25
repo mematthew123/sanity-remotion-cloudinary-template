@@ -7,6 +7,7 @@ import { SITE_URL } from '@/lib/siteUrl';
 import { SanityLive } from '@/lib/sanity.live';
 import NewsletterSignup from '@/components/NewsletterSignup';
 import DisableDraftMode from '@/components/DisableDraftMode';
+import NavLink from '@/components/NavLink';
 import { isAskEnabled } from '@/lib/askConfig';
 import './globals.css';
 
@@ -58,40 +59,33 @@ export default async function RootLayout({
             className={`${jetbrainsMono.variable} ${instrumentSerif.variable} ${inter.variable}`}
         >
             <body className='flex min-h-dvh flex-col antialiased'>
-                <header className='flex items-center justify-between border-b border-foreground/10 px-6 py-5'>
-                    <Link
-                        href='/'
-                        className='font-serif text-xl tracking-tight transition-colors hover:text-accent'
-                    >
-                        Template
-                    </Link>
-                    <nav className='flex gap-8 font-mono text-xs tracking-[0.15em] text-muted uppercase'>
-                        <Link href='/' className='transition-colors hover:text-foreground'>
-                            Home
-                        </Link>
+                <a
+                    href='#main'
+                    className='sr-only rounded-sm bg-background font-mono text-xs tracking-[0.15em] uppercase focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:left-2 focus-visible:z-10 focus-visible:inline-flex focus-visible:min-h-11 focus-visible:items-center focus-visible:px-4 focus-visible:outline-2 focus-visible:outline-accent'
+                >
+                    Skip to content
+                </a>
+                <header className='border-b border-foreground/10'>
+                    <div className='mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-6 py-2'>
                         <Link
-                            href='/videos'
-                            className='transition-colors hover:text-foreground'
+                            href='/'
+                            className='inline-flex min-h-11 items-center rounded-sm font-serif text-xl tracking-tight transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent'
                         >
-                            Videos
+                            Template
                         </Link>
-                        <Link
-                            href='/playground'
-                            className='transition-colors hover:text-foreground'
+                        <nav
+                            aria-label='Main'
+                            className='-mx-3 flex font-mono text-xs tracking-[0.15em] text-foreground/70 uppercase sm:gap-2'
                         >
-                            Playground
-                        </Link>
-                        {isAskEnabled() && (
-                            <Link
-                                href='/ask'
-                                className='transition-colors hover:text-foreground'
-                            >
-                                Ask
-                            </Link>
-                        )}
-                    </nav>
+                            <NavLink href='/videos'>Videos</NavLink>
+                            <NavLink href='/playground'>Playground</NavLink>
+                            {isAskEnabled() && <NavLink href='/ask'>Ask</NavLink>}
+                        </nav>
+                    </div>
                 </header>
-                <main className='flex-1'>{children}</main>
+                <main id='main' tabIndex={-1} className='flex-1 outline-none'>
+                    {children}
+                </main>
                 <footer className='border-t border-foreground/10 px-6 py-16'>
                     <div className='mx-auto max-w-2xl text-center'>
                         <span className='font-mono text-[0.7rem] tracking-[0.25em] text-accent uppercase'>
