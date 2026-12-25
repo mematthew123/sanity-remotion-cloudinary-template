@@ -29,8 +29,8 @@ export default async function PlaygroundPage() {
         </h1>
         <p className='mt-4 max-w-xl font-serif text-xl/relaxed text-muted italic'>
           Every derivation below is computed by Cloudinary from the same
-          canonical MP4 — change the transformation and the CDN renders it on the
-          fly. No re-render, no re-upload.
+          canonical MP4 — change the transformation and the CDN renders it on
+          the fly. No re-render, no re-upload.
         </p>
       </header>
 
