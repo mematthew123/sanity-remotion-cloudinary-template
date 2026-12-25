@@ -19,7 +19,7 @@ export default async function PlaygroundPage() {
   );
 
   return (
-    <div className='mx-auto max-w-5xl px-6 py-20'>
+    <div className='mx-auto max-w-6xl px-6 py-20'>
       <header className='mb-14 border-b border-foreground/10 pb-10'>
         <span className='font-mono text-[0.7rem] tracking-[0.25em] text-accent uppercase'>
           One render · infinite derivations
@@ -29,8 +29,8 @@ export default async function PlaygroundPage() {
         </h1>
         <p className='mt-4 max-w-xl font-serif text-xl/relaxed text-muted italic'>
           Every derivation below is computed by Cloudinary from the same
-          canonical MP4 — change the transformation and the CDN renders it on the
-          fly. No re-render, no re-upload.
+          canonical MP4 — change the transformation and the CDN renders it on
+          the fly. No re-render, no re-upload.
         </p>
       </header>
 
