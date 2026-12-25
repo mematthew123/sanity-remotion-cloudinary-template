@@ -8,17 +8,13 @@ import {
   Preview,
   Section,
   Text,
-} from '@react-email/components';
-import {emailStyles as styles} from './shared';
+} from '@react-email/components'
+import {emailStyles as styles} from './shared'
 
-// The double-opt-in confirmation email: a subject, a line of copy, and a single
-// confirm button. Intentionally plain — no GIF hero — so it reads as plumbing,
-// not a campaign. Subject + body are editor-controlled via the `welcomeEmail`
-// singleton; the GIF welcome arrives only after the visitor clicks Confirm.
 export interface ConfirmEmailTemplateProps {
-  confirmUrl: string;
-  subject: string;
-  body: string;
+  confirmUrl: string
+  subject: string
+  body: string
 }
 
 export function ConfirmEmailTemplate({confirmUrl, subject, body}: ConfirmEmailTemplateProps) {
@@ -46,7 +42,7 @@ export function ConfirmEmailTemplate({confirmUrl, subject, body}: ConfirmEmailTe
         </Container>
       </Body>
     </Html>
-  );
+  )
 }
 
-export default ConfirmEmailTemplate;
+export default ConfirmEmailTemplate

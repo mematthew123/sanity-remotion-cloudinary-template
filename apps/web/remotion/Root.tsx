@@ -1,8 +1,6 @@
 import React from 'react'
 import {Composition} from 'remotion'
-// Root is the ONLY file that may import the package barrel: it needs the React
-// composition components. Server routes import from `@template/video-core/registry`
-// instead (React-free metadata) so Remotion hooks never evaluate at module load.
+// The only file allowed to import the barrel; everything else uses the React-free `/registry` entry.
 import {COMPOSITIONS, COMPOSITION_COMPONENTS} from '@template/video-core'
 
 export const Root: React.FC = () => (
@@ -18,8 +16,6 @@ export const Root: React.FC = () => (
         height={c.height}
         schema={c.schema}
         defaultProps={c.defaultProps}
-        // ArticleNarrated has dynamic duration; others omit this and rely on
-        // durationInFrames above. Passing undefined is a no-op for Remotion.
         calculateMetadata={c.calculateMetadata}
       />
     ))}

@@ -6,18 +6,18 @@ Every external service this template touches, what it's for, and what it costs. 
 
 ## At a glance
 
-| Service | Role in the template | Free tier enough for a demo? | When you must pay | Paid entry point |
-| --- | --- | --- | --- | --- |
-| **Sanity** | CMS: content, schema, render/newsletter triggers | ✅ Yes (core) | Only for the **Assist** "Brand AI" menu | **Growth — $15/seat/mo** |
-| **Cloudinary** | Canonical video host + variant derivations (partner) | ✅ Yes | At real video volume / bandwidth | Plus — $89/mo |
-| **Vercel** | *Hosting only* — runs the render route / sandbox **when deployed** | ✅ Not needed locally (renders run on your machine) | Deploying the hosted app | **Pro — $20/seat/mo** + usage |
-| **Resend** | Newsletter sends, broadcasts, signup audience | ✅ Yes | At list size / send volume | Pro — $20/mo |
-| **Sanity Context** | Knowledge Base + MCP endpoints behind `/ask` (optional, beta) | Beta — check limits | Not published yet | — |
-| **Vercel AI Gateway** | Routes Claude Haiku 4.5, which answers `/ask` questions (optional) | ❌ Free tier excludes this model | Every question | Paid gateway credits (Haiku 4.5: $1 / $5 per 1M input/output tokens) |
-| **Upstash Redis** | Durable rate limits for `/ask`, newsletter signup and the render route (optional; in-memory fallback) | ✅ Yes | High request volume | Pay-as-you-go |
-| **ElevenLabs** | TTS for the `article-narrated` composition (optional) | ❌ No (no free commercial use) | Any real/commercial use | Starter — ~$5/mo |
+| Service               | Role in the template                                                                                  | Free tier enough for a demo?                        | When you must pay                       | Paid entry point                                                     |
+| --------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------- |
+| **Sanity**            | CMS: content, schema, render/newsletter triggers                                                      | ✅ Yes (core)                                       | Only for the **Assist** "Brand AI" menu | **Growth — $15/seat/mo**                                             |
+| **Cloudinary**        | Canonical video host + variant derivations (partner)                                                  | ✅ Yes                                              | At real video volume / bandwidth        | Plus — $89/mo                                                        |
+| **Vercel**            | _Hosting only_ — runs the render route / sandbox **when deployed**                                    | ✅ Not needed locally (renders run on your machine) | Deploying the hosted app                | **Pro — $20/seat/mo** + usage                                        |
+| **Resend**            | Newsletter sends, broadcasts, signup audience                                                         | ✅ Yes                                              | At list size / send volume              | Pro — $20/mo                                                         |
+| **Sanity Context**    | Knowledge Base + MCP endpoints behind `/ask` (optional, beta)                                         | Beta — check limits                                 | Not published yet                       | —                                                                    |
+| **Vercel AI Gateway** | Routes Claude Haiku 4.5, which answers `/ask` questions (optional)                                    | ❌ Free tier excludes this model                    | Every question                          | Paid gateway credits (Haiku 4.5: $1 / $5 per 1M input/output tokens) |
+| **Upstash Redis**     | Durable rate limits for `/ask`, newsletter signup and the render route (optional; in-memory fallback) | ✅ Yes                                              | High request volume                     | Pay-as-you-go                                                        |
+| **ElevenLabs**        | TTS for the `article-narrated` composition (optional)                                                 | ❌ No (no free commercial use)                      | Any real/commercial use                 | Starter — ~$5/mo                                                     |
 
-**You can run the whole core loop free.** With only **Sanity** and **Cloudinary** configured — both have genuinely usable free tiers — the render route renders with headless Chromium **on your own machine** and uploads straight to Cloudinary, so you can clone, render a video, and see it play on the site **without a Vercel account at all** (see [Vercel](#vercel--only-for-the-hosted-deployment) below). **Vercel Pro becomes the floor only when you deploy the hosted app**, where renders move into a Vercel Sandbox. The two *content features* that need paid plans — Sanity Assist and ElevenLabs — are documented in [configuration.md → Optional / paid features](./configuration.md#optional--paid-features) and degrade gracefully when absent.
+**You can run the whole core loop free.** With only **Sanity** and **Cloudinary** configured — both have genuinely usable free tiers — the render route renders with headless Chromium **on your own machine** and uploads straight to Cloudinary, so you can clone, render a video, and see it play on the site **without a Vercel account at all** (see [Vercel](#vercel--only-for-the-hosted-deployment) below). **Vercel Pro becomes the floor only when you deploy the hosted app**, where renders move into a Vercel Sandbox. The two _content features_ that need paid plans — Sanity Assist and ElevenLabs — are documented in [configuration.md → Optional / paid features](./configuration.md#optional--paid-features) and degrade gracefully when absent.
 
 ---
 
@@ -27,13 +27,13 @@ Vercel does **two** jobs here: it hosts the deployed web app, and `/api/video/re
 
 **Free local path (no Vercel account):** when the route runs outside Vercel and has no `BLOB_READ_WRITE_TOKEN` (or you set `LOCAL_RENDER=true`), it renders the composition with **headless Chromium on your machine** via `@remotion/renderer` and uploads the MP4 straight to Cloudinary — no Sandbox, no Blob store. So `pnpm dev:web` + Sanity + Cloudinary is a complete, $0 render loop. Chromium downloads once on the first render (~1 min, one-time). This path is local-only; a Vercel deployment always uses the Sandbox. See [vercel-sandbox.md](./vercel-sandbox.md) and the `useLocalRender` branch in `apps/web/app/api/video/render/route.ts`.
 
-> Caveat: local renders use *your* machine's CPU. Promo/teaser are fine (<a minute or two); the long-form `article-narrated` composition is CPU-bound and slow off the sandbox's 8 vCPUs — keep that one on a Vercel deploy.
+> Caveat: local renders use _your_ machine's CPU. Promo/teaser are fine (<a minute or two); the long-form `article-narrated` composition is CPU-bound and slow off the sandbox's 8 vCPUs — keep that one on a Vercel deploy.
 
 **Why Pro is the floor once you deploy:**
 
 - The render route declares `export const maxDuration = 800` (`apps/web/app/api/video/render/route.ts`). **800s is a Pro/Enterprise ceiling.** Hobby caps a function at 10s by default, and even with Fluid Compute (on by default) tops out at **300s** — so the shipped value won't deploy on Hobby.
 - The `article-narrated` render takes **5–7 minutes** (300–420s). That exceeds Hobby's 300s Fluid Compute cap no matter how you configure it — narrated **cannot** run on a Hobby deploy.
-- Promo/teaser renders finish in **<60s**. Those alone *could* fit a Hobby deploy if you lower `maxDuration` to ≤300 and never enable narrated — see the escape hatch below.
+- Promo/teaser renders finish in **<60s**. Those alone _could_ fit a Hobby deploy if you lower `maxDuration` to ≤300 and never enable narrated — see the escape hatch below.
 
 **Costs on Pro:** $20/seat/mo, plus usage-based **Active CPU + memory time** for the function and the sandbox (renders are CPU-bound; narrated uses 8 vCPUs), plus **Vercel Blob** storage. Blob cost here is minimal: render output is staged then immediately `del()`'d, and only the small build-time sandbox snapshot is retained.
 
@@ -45,7 +45,7 @@ Pricing: [vercel.com/pricing](https://vercel.com/pricing) · [Function limits](h
 
 ## Cloudinary — partner, free tier is generous
 
-The canonical MP4 lives in Cloudinary, and every site/email/long-form variant is a Cloudinary *derivation* of that one file (no re-renders). See [architecture.md](./architecture.md#the-cloudinary-variant-system).
+The canonical MP4 lives in Cloudinary, and every site/email/long-form variant is a Cloudinary _derivation_ of that one file (no re-renders). See [architecture.md](./architecture.md#the-cloudinary-variant-system).
 
 **Free plan:** 25 credits/month. One credit = **1 GB storage**, **1 GB delivered bandwidth**, or **1,000 transformations** — pooled across all three. For video, 1 transformation credit = ~500s SD or ~250s HD. Max video file size is **100 MB** on free. The eager variants generated at render time each count as transformations.
 

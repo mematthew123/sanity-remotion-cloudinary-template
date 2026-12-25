@@ -93,9 +93,6 @@ export const postType = defineType({
       description:
         'Preferred brand voice for this post. The "Brand AI" menu lists every voice — this one is highlighted first. Manage voices under "Brand Voices" in the sidebar. Leave empty to prefer the default "brand-voice".',
       options: {
-        // Don't let editors create blank voice docs from the post picker —
-        // voices are authored via Studio's "Brand Voices" list (or seeded from
-        // apps/studio/voices/*.md by scripts/seed-brand-voices.ts).
         disableNew: true,
       },
     }),
@@ -128,7 +125,7 @@ export const postType = defineType({
               title: 'Duration (seconds)',
               type: 'number',
               description:
-                'Captured from Cloudinary at upload. Drives the ArticleNarrated composition\'s calculateMetadata so total length is known synchronously.',
+                "Captured from Cloudinary at upload. Drives the ArticleNarrated composition's calculateMetadata so total length is known synchronously.",
             }),
             defineField({
               name: 'words',

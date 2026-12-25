@@ -4,12 +4,12 @@ The Studio adds AI copy generation grounded in an editable **brand-voice** docum
 
 ## What it adds
 
-The **Brand AI** field menu is **data-driven**: it lists one action *per voice doc* in the dataset. Wired in the `brandVoice` plugin (`apps/studio/src/plugins/brandVoice/index.ts`, composed into `apps/studio/sanity.config.ts`) under `assist({ fieldActions })`:
+The **Brand AI** field menu is **data-driven**: it lists one action _per voice doc_ in the dataset. Wired in the `brandVoice` plugin (`apps/studio/src/plugins/brandVoice/index.ts`, composed into `apps/studio/sanity.config.ts`) under `assist({ fieldActions })`:
 
 - **Rewrite as `<voice>`** — on text-like fields (`string`, `text`, `blockContent`). Uses `client.agent.action.transform` to rewrite the field's content in that voice, preserving meaning.
 - **Generate video copy as `<voice>`** — on a post's `videoCopy` object. Uses `client.agent.action.generate` to fill every caption slot from the post's `title`, `excerpt`, and `body`.
 
-Each action references *its* voice doc via `instructionParams` (`voice: {type: 'document', documentId: v._id}`). The post's preferred `voice` reference (or the default `brand-voice`) is sorted to the top of the menu by `preferredVoiceId()`; all voices stay selectable.
+Each action references _its_ voice doc via `instructionParams` (`voice: {type: 'document', documentId: v._id}`). The post's preferred `voice` reference (or the default `brand-voice`) is sorted to the top of the menu by `preferredVoiceId()`; all voices stay selectable.
 
 ## The voice documents
 

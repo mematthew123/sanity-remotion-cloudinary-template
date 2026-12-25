@@ -13,14 +13,7 @@ import {
   tween,
 } from '../motion'
 import {Lockup, lockupTransform} from './brand'
-// Side-effect import: runs loadFont() so the families behind the Tailwind
-// `font-mono` / `font-serif` / `font-sans` utilities are available at render.
 import '../fonts'
-
-// Square promo card (1080×1080). Choreography lives in PROMO_TIMELINE:
-// the brand ident fills the frame, collapses upward into the header bar, the
-// card builds underneath it, holds, and the header drops back down to the
-// ident — so the last frame matches the first and the video loops cleanly.
 
 const MARGIN = 64
 const HEADER_H = 88
@@ -52,8 +45,24 @@ export const ArticlePromo: React.FC<ArticleVideoProps> = ({
       fitMonoLines(
         headline,
         hasImage
-          ? {maxWidth: CONTENT_W, maxHeight: 236, maxLines: 3, minSize: 44, maxSize: 88, tracking: TRACKING, wordSpacing: WORD_SPACING}
-          : {maxWidth: CONTENT_W, maxHeight: 470, maxLines: 5, minSize: 52, maxSize: 168, tracking: TRACKING, wordSpacing: WORD_SPACING},
+          ? {
+              maxWidth: CONTENT_W,
+              maxHeight: 236,
+              maxLines: 3,
+              minSize: 44,
+              maxSize: 88,
+              tracking: TRACKING,
+              wordSpacing: WORD_SPACING,
+            }
+          : {
+              maxWidth: CONTENT_W,
+              maxHeight: 470,
+              maxLines: 5,
+              minSize: 52,
+              maxSize: 168,
+              tracking: TRACKING,
+              wordSpacing: WORD_SPACING,
+            },
       ),
     [headline, hasImage],
   )
@@ -63,14 +72,13 @@ export const ArticlePromo: React.FC<ArticleVideoProps> = ({
     sizes: hasImage ? [34, 30, 27] : [46, 40, 34],
   })
 
-  // ----- Curtain: 0 = full-frame ident, 1 = collapsed into the header --------
+  // open: 0 = full-frame ident, 1 = collapsed into the header; the last frame matches the first so the video loops cleanly
   const closeStart = durationInFrames - f(T.curtainClose.before)
   const closing = tween(frame, closeStart, f(T.curtainClose.for), EASE.inOut)
   const open = tween(frame, f(T.curtainOpen.at), f(T.curtainOpen.for), EASE.inOut) - closing
   const curtainHeight = mix(open, height, HEADER_H)
   const chrome = tween(open, 0.7, 0.3, EASE.soft) // header label + bottom rule
 
-  // ----- Build ---------------------------------------------------------------
   const imageWipe = tween(frame, f(T.image.at), f(T.image.for), EASE.inOut)
   const imageLift = tween(frame, f(T.image.at + 16), f(18))
   const kickerPop = tween(frame, f(T.kicker.at), f(T.kicker.for), EASE.back)
@@ -82,7 +90,6 @@ export const ArticlePromo: React.FC<ArticleVideoProps> = ({
   const ctaLabel = tween(frame, f(T.cta.at + 10), f(18))
   const arrowIn = tween(frame, f(T.cta.at + 14), f(18))
 
-  // Idle life once the card has landed: the arrow nudges on a slow pulse.
   const idle = Math.max(0, frame - f(T.cta.at + 40))
   const pulse = (idle % f(48)) / f(48)
   const nudge = pulse < 0.5 ? Math.sin(pulse * 2 * Math.PI) * 10 : 0
@@ -102,7 +109,6 @@ export const ArticlePromo: React.FC<ArticleVideoProps> = ({
 
   return (
     <AbsoluteFill className="overflow-hidden bg-background font-sans">
-      {/* Paper grid */}
       <AbsoluteFill
         style={{
           opacity: 0.045,
@@ -112,7 +118,6 @@ export const ArticlePromo: React.FC<ArticleVideoProps> = ({
         }}
       />
 
-      {/* Card content — sinks slightly as the curtain comes back down */}
       <div
         className="absolute flex flex-col"
         style={{
@@ -123,7 +128,6 @@ export const ArticlePromo: React.FC<ArticleVideoProps> = ({
           transform: `translateY(${closing * 48}px)`,
         }}
       >
-        {/* Image: wiped in left→right, then lifted onto its hard shadow */}
         {mainImageUrl ? (
           <div className="relative mb-12 min-h-0 flex-1">
             <div
@@ -154,7 +158,6 @@ export const ArticlePromo: React.FC<ArticleVideoProps> = ({
           <div className="mb-7 self-start">{kickerTag}</div>
         )}
 
-        {/* Headline: fitted to the card, revealed line by line */}
         <div
           className="font-mono font-extrabold text-foreground"
           style={{
@@ -174,7 +177,6 @@ export const ArticlePromo: React.FC<ArticleVideoProps> = ({
           ))}
         </div>
 
-        {/* Pull quote */}
         {quote ? (
           <div className={`relative pl-7 ${hasImage ? 'mt-6' : 'my-auto'}`}>
             <div
@@ -196,7 +198,6 @@ export const ArticlePromo: React.FC<ArticleVideoProps> = ({
           </div>
         ) : null}
 
-        {/* Byline */}
         <div
           className="mt-auto flex items-center justify-between pt-6"
           style={{opacity: authorIn, transform: `translateY(${(1 - authorIn) * 20}px)`}}
@@ -220,7 +221,6 @@ export const ArticlePromo: React.FC<ArticleVideoProps> = ({
           <div className="font-mono text-[20px] font-bold tracking-[0.12em] text-muted">{date}</div>
         </div>
 
-        {/* CTA: bar wipes in, label and arrow follow */}
         <div
           className="mt-5 flex h-21 items-center justify-between bg-foreground px-7"
           style={{clipPath: `inset(0 ${(1 - ctaWipe) * 100}% 0 0)`}}
@@ -243,14 +243,16 @@ export const ArticlePromo: React.FC<ArticleVideoProps> = ({
         </div>
       </div>
 
-      {/* Bottom rule draws in as the curtain clears */}
       <div
         className="absolute inset-x-0 bottom-0 h-2 bg-accent"
         style={{transform: `scaleX(${chrome})`, transformOrigin: 'left'}}
       />
 
-      {/* Curtain / header: one dark panel that is the ident AND the header bar */}
-      <div className="absolute inset-x-0 top-0 overflow-hidden bg-foreground" style={{height: curtainHeight}}>
+      {/* One dark panel is both the full-frame ident and the header bar */}
+      <div
+        className="absolute inset-x-0 top-0 overflow-hidden bg-foreground"
+        style={{height: curtainHeight}}
+      >
         <Lockup
           fontSize={150}
           color={COLORS.background}

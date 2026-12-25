@@ -1,18 +1,6 @@
-// generate-voiceover.ts — CLI to pre-generate ElevenLabs voiceover for the
-// `article-narrated` composition.
-//
-// Usage:
-//   pnpm --filter @template/web generate-voiceover -- --post-id=<id> [--voice-id=<id>] [--model=<id>] [--dry-run]
-//
-// This script is a thin CLI wrapper around `generateVoiceoverForPost` (in
-// apps/web/lib/voiceoverGenerate.ts). The same function powers
-// `POST /api/voiceover/generate` so editors can also trigger it from Studio —
-// keep your changes in the shared lib, not in this file or the route.
+// Usage: pnpm --filter @template/web generate-voiceover -- --post-id=<id> [--voice-id=<id>] [--model=<id>] [--dry-run]
 
-// Load env in the same precedence order Next.js uses for local dev:
-// `.env.local` overrides `.env`. Plain `dotenv/config` would only load `.env`,
-// so user-supplied secrets in `.env.local` (the gitignored file) would be
-// invisible to this CLI.
+// Match Next.js precedence: `.env.local` overrides `.env` (plain dotenv/config only loads `.env`).
 import {config as loadEnv} from 'dotenv'
 loadEnv({path: '.env'})
 loadEnv({path: '.env.local', override: true})
@@ -69,7 +57,9 @@ async function main() {
     },
   })
 
-  console.log(`\nTotal narration: ${result.totalSeconds.toFixed(1)}s (${Math.round(result.totalSeconds / 60)}m)`)
+  console.log(
+    `\nTotal narration: ${result.totalSeconds.toFixed(1)}s (${Math.round(result.totalSeconds / 60)}m)`,
+  )
   console.log(
     `\nDone. ${result.generated} generated, ${result.cacheHits} cached. ${result.chunks.length} chunks written to post.voiceoverChunks.`,
   )

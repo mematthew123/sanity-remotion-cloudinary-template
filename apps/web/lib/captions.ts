@@ -1,16 +1,4 @@
-// WebVTT builder for the narrated reading's closed captions.
-//
-// Each narration chunk carries a `durationSeconds` (its slice of the timeline)
-// and, once ElevenLabs forced alignment has run, a `words[]` array with
-// per-word start/end RELATIVE to that chunk's own audio. We walk the chunks in
-// order, advancing a cumulative clock by each chunk's duration, and emit:
-//
-//   - word-level cues (grouped into short, readable lines) when `words` exist,
-//   - one paragraph-level cue otherwise (back-compat for posts generated before
-//     alignment landed).
-//
-// The clock advances by `durationSeconds`, never by the last word's end, so
-// captions stay locked to the same timeline the audio and render use.
+// The clock advances by `durationSeconds`, never the last word's end, so captions stay locked to the audio timeline.
 
 export type CaptionWord = {text?: string | null; start?: number | null; end?: number | null}
 export type CaptionChunk = {
@@ -19,8 +7,6 @@ export type CaptionChunk = {
   words?: CaptionWord[] | null
 }
 
-// Subtitle readability: cap a cue at ~2 short lines and a few seconds so it
-// never lingers or wall-of-texts.
 const MAX_CUE_CHARS = 42
 const MAX_CUE_SECONDS = 5
 
@@ -37,7 +23,6 @@ function timestamp(seconds: number): string {
 
 type Cue = {start: number; end: number; text: string}
 
-/** Group one chunk's words into short cues, offset onto the absolute timeline. */
 function wordCues(words: CaptionWord[], offset: number): Cue[] {
   const clean = words.filter(
     (w): w is {text: string; start: number; end: number} =>
@@ -72,7 +57,6 @@ function wordCues(words: CaptionWord[], offset: number): Cue[] {
   return cues
 }
 
-/** Build a complete WebVTT document from the post's narration chunks. */
 export function buildVtt(chunks: CaptionChunk[]): string {
   const cues: Cue[] = []
   let clock = 0

@@ -44,9 +44,7 @@ export const newsletterType = defineType({
       description:
         'The rendered video whose site-preview-gif variant is embedded as the email hero. Only ready videos with variants are selectable.',
       options: {
-        // Picker only surfaces videos whose render finished and whose variant
-        // catalog snapshot landed — the GIF URL the email depends on lives
-        // inside variants[], so a half-rendered doc would silently break.
+        // The GIF URL lives in variants[], so a half-rendered doc would silently break the hero.
         filter: 'status == "ready" && defined(variants)',
       },
       validation: (rule) => rule.required(),
@@ -58,7 +56,7 @@ export const newsletterType = defineType({
       to: [{type: 'post'}],
       group: 'content',
       description:
-        'Optional. When set, the email\'s CTA button links to this post on the site. Omit to send a video-only blast.',
+        "Optional. When set, the email's CTA button links to this post on the site. Omit to send a video-only blast.",
     }),
     defineField({
       name: 'intro',
@@ -96,8 +94,6 @@ export const newsletterType = defineType({
           hidden: ({parent}) => parent?.selectionType !== 'test',
           description:
             'One-off addresses for smoke-testing. The send route loops resend.emails.send over these — no audience needed.',
-          // In test mode there must be at least one address, or the send route
-          // would loop over nothing. Skipped in audience mode (field is hidden).
           validation: (rule) =>
             rule.custom((value, context) => {
               const parent = context.parent as {selectionType?: string} | undefined
@@ -130,7 +126,8 @@ export const newsletterType = defineType({
       type: 'datetime',
       group: 'status',
       readOnly: true,
-      description: 'Test sends leave the status as Draft, so the newsletter can still go to the audience.',
+      description:
+        'Test sends leave the status as Draft, so the newsletter can still go to the audience.',
     }),
     defineField({
       name: 'sentAt',

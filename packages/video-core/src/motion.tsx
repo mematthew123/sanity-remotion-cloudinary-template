@@ -2,31 +2,15 @@ import React from 'react'
 import {Easing, interpolate} from 'remotion'
 import {AUTHORED_FPS} from './timeline'
 
-// =============================================================================
-// Motion primitives shared by every composition
-// =============================================================================
-//
-// One small vocabulary so the three videos move like one family:
-// - a handful of named easing curves (no springs — every beat has an exact
-//   start and length, which is what lets the timelines be data),
-// - `tween()` for a clamped 0→1 progress,
-// - masked line reveals for display type,
-// - a deterministic fitter for the monospace headline.
-
+// No springs: every beat has an exact start and length, which is what lets the timelines be data.
 export const EASE = {
-  /** Entrances: fast start, long settle. */
   out: Easing.bezier(0.16, 1, 0.3, 1),
-  /** Big moves that start and end at rest (curtains, wipes). */
   inOut: Easing.bezier(0.76, 0, 0.24, 1),
-  /** Exits and impacts: gathers speed. */
   in: Easing.bezier(0.7, 0, 0.84, 0),
-  /** Small overshoot for stickers and badges. Use sparingly. */
   back: Easing.bezier(0.34, 1.56, 0.64, 1),
-  /** Gentle symmetric curve for dissolves. */
   soft: Easing.bezier(0.45, 0, 0.55, 1),
 } as const
 
-/** Clamped 0→1 progress starting at `start` and lasting `duration` frames. */
 export function tween(
   frame: number,
   start: number,
@@ -42,20 +26,10 @@ export function tween(
 
 export const mix = (progress: number, from: number, to: number) => from + (to - from) * progress
 
-/**
- * Convert a beat authored at 30fps to the composition's real fps, so the
- * choreography keeps its feel if a composition is registered at another rate.
- */
+/** Convert a beat authored at 30fps to the composition's real fps. */
 export const atFps = (fps: number) => (frames: number) => Math.round((frames * fps) / AUTHORED_FPS)
 
-// -----------------------------------------------------------------------------
-// Masked reveals
-// -----------------------------------------------------------------------------
-
-/**
- * A line that rises into view from behind its own baseline. The mask is padded
- * so descenders and commas aren't shaved off once the line is at rest.
- */
+/** The mask is padded so descenders and commas aren't shaved off once the line is at rest. */
 export const MaskedLine: React.FC<{
   progress: number
   children: React.ReactNode
@@ -72,10 +46,7 @@ export const MaskedLine: React.FC<{
   </div>
 )
 
-/**
- * Reveal for a block of wrapping text (where we don't know the line breaks):
- * the block is uncovered top-down while it settles upward.
- */
+/** Reveal for wrapping text whose line breaks aren't known up front. */
 export function blockReveal(progress: number, travel = 28): React.CSSProperties {
   return {
     clipPath: `inset(-0.2em -0.2em ${(1 - progress) * 100}% -0.2em)`,
@@ -83,20 +54,10 @@ export function blockReveal(progress: number, travel = 28): React.CSSProperties 
   }
 }
 
-// -----------------------------------------------------------------------------
-// Monospace headline fitting
-// -----------------------------------------------------------------------------
-//
-// JetBrains Mono advances exactly 0.6em per glyph, so the headline can be
-// wrapped and sized with arithmetic — no DOM measuring, identical on every
-// render worker. Knowing the lines up front is also what makes the per-line
-// masked reveal possible.
-
+// JetBrains Mono advances exactly 0.6em per glyph, so headlines are sized with arithmetic — no DOM measuring.
 const MONO_ADVANCE_EM = 0.6
 
-// Width of a string in glyph cells. CJK / full-width glyphs fall back to a
-// wider face, so they count as wider cells; `spaceCells` is the width of a
-// word space (under 1 when word-spacing is tightened).
+// CJK / full-width glyphs fall back to a wider face, so they count as wider cells.
 const cellsOf = (text: string, spaceCells: number) => {
   let cells = 0
   for (const ch of text) {
@@ -133,7 +94,7 @@ export function fitMonoLines(
     maxSize: number
     /** CSS letter-spacing in em (negative tightens). */
     tracking?: number
-    /** CSS word-spacing in em. A mono space is a full glyph wide — too airy at display sizes. */
+    /** CSS word-spacing in em. */
     wordSpacing?: number
     lineHeight?: number
   },
@@ -152,13 +113,16 @@ export function fitMonoLines(
   const sizeFor = (lines: string[]) =>
     Math.min(maxSize, maxWidth / (widest(lines) * advance), maxHeight / (lines.length * lineHeight))
 
-  // Try every line count: wrap as tightly as that count allows (which also
-  // balances the rag), then take whichever count yields the largest type.
+  // Try every line count and keep whichever yields the largest type.
   let best: FittedLines | undefined
   const totalCells = cells(words.join(' '))
   for (let count = 1; count <= Math.min(maxLines, words.length); count++) {
     let lines: string[] | undefined
-    for (let width = Math.max(longestWord, totalCells / count); width <= totalCells + 1; width += 0.5) {
+    for (
+      let width = Math.max(longestWord, totalCells / count);
+      width <= totalCells + 1;
+      width += 0.5
+    ) {
       const attempt = wrap(width)
       if (attempt.length <= count) {
         lines = attempt
@@ -179,16 +143,15 @@ export function fitMonoLines(
     lines.length = rows
     lines[rows - 1] = `${lines[rows - 1].replace(/[\s.,;:!?-]+$/, '')}…`
   }
-  // A single unbreakable word can still be wider than the frame at the minimum
-  // size — let that one case shrink further rather than run off the edge.
-  return {lines, fontSize: Math.floor(Math.min(minSize, maxWidth / (widest(lines) * advance))), lineHeight}
+  // A single unbreakable word can still overflow at minSize, so let it shrink further.
+  return {
+    lines,
+    fontSize: Math.floor(Math.min(minSize, maxWidth / (widest(lines) * advance))),
+    lineHeight,
+  }
 }
 
-/**
- * Pick a size for wrapping (proportional) text from its length: the largest of
- * `sizes` whose estimated line count fits `maxLines`. An estimate, so pair it
- * with a `line-clamp` as the hard stop.
- */
+/** An estimate from text length, so pair it with a `line-clamp` as the hard stop. */
 export function fitProseSize(
   text: string,
   opts: {maxWidth: number; maxLines: number; sizes: readonly number[]; avgCharEm?: number},

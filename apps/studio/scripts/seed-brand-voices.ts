@@ -1,20 +1,4 @@
-/**
- * Seeds Brand Voice documents.
- *
- * Reads every `*.md` file in `apps/studio/voices/` and ensures one
- * `brandVoice` document per file:
- *
- *   apps/studio/voices/<slug>.md  →  doc id `<slug>` (e.g. `brand-voice`, `dead-head`)
- *
- * The doc's `name` is taken from the first `# Heading` in the markdown,
- * falling back to a title-cased version of the slug. `createIfNotExists`
- * is used, so existing voice documents in the Studio are NOT overwritten —
- * Studio is the source of truth once a voice has been seeded once. To
- * re-bootstrap from markdown, delete the voice document in Studio first.
- *
- * Run with:
- *   cd apps/studio && npx sanity exec ./scripts/seed-brand-voices.ts --with-user-token
- */
+/** Run: cd apps/studio && npx sanity exec ./scripts/seed-brand-voices.ts --with-user-token (see docs/assist.md) */
 import {getCliClient} from 'sanity/cli'
 import {readFileSync, readdirSync} from 'node:fs'
 import {dirname, resolve, basename, extname} from 'node:path'

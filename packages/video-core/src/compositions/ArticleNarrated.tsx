@@ -1,27 +1,23 @@
 import React from 'react'
-import {AbsoluteFill, Audio, Img, Sequence, interpolate, useCurrentFrame, useVideoConfig} from 'remotion'
+import {
+  AbsoluteFill,
+  Audio,
+  Img,
+  Sequence,
+  interpolate,
+  useCurrentFrame,
+  useVideoConfig,
+} from 'remotion'
 import {COLORS, type ArticleNarratedChunk, type ArticleNarratedProps} from '../types'
 import {NARRATED_TIMELINE as T} from '../timeline'
 import {EASE, atFps, blockReveal, mix, tween} from '../motion'
 import '../fonts'
 
-// Long-form narrated reading, "documentary + b-roll" treatment. The spoken
-// words live in a real closed-caption track on the consuming surfaces (site
-// <video>, YouTube) — NOT burned into pixels — so the frame is free to be
-// cinematic: full-bleed imagery cross-dissolving through the post's body
-// images (falling back to the main image), with broadcast chrome (progress
-// bar with chapter ticks, brand lockup), chapter cards on the H2 boundaries,
-// and intro/outro cards. Each chunk's MP3 still plays in its own <Sequence>
-// for exact audio timing; the total duration is computed by
-// `calculateMetadata` (registry.ts). Beat lengths live in NARRATED_TIMELINE.
-//
-// Narration starts on frame 0, so the intro and outro cards are overlays on
-// the timeline, never padding around it — caption timings depend on that.
+// Narration starts on frame 0; intro/outro cards overlay the timeline, never pad it — caption timings depend on that.
 
 const DEFAULT_BRAND = 'The Template'
 const INK = '#0c0c0c'
 
-// Element types derived from the props contract so they never drift from the schema.
 type Chapter = NonNullable<ArticleNarratedProps['chapters']>[number]
 type SceneImage = NonNullable<ArticleNarratedProps['images']>[number]
 type TimedChunk = ArticleNarratedChunk & {startFrame: number; endFrame: number}
@@ -40,13 +36,7 @@ function formatDate(iso: string): string {
   }
 }
 
-/**
- * Turn the main image + body images into an ordered, gap-free list of b-roll
- * scenes on the chunk timeline. Each body image starts when narration crosses
- * past the paragraph it followed; the main image opens the video. A scene runs
- * until the next one begins (or the end). Collapsed/overlapping anchors are
- * dropped so we never render a zero-length flash.
- */
+/** Each body image starts when narration passes the paragraph it followed; zero-length scenes are dropped. */
 function buildScenes(
   timedChunks: TimedChunk[],
   images: SceneImage[] | undefined,
@@ -64,25 +54,20 @@ function buildScenes(
   if (anchors.length === 0) return []
 
   anchors.sort((a, b) => a.startFrame - b.startFrame)
-  // No hero image? Pull the earliest body image up to the opening so we never
-  // open on a black frame.
+  // No hero image: pull the earliest body image to frame 0 so we never open on black.
   if (!mainImageUrl) anchors[0] = {...anchors[0], startFrame: 0}
 
   const scenes: Scene[] = []
   for (let i = 0; i < anchors.length; i++) {
     const startFrame = anchors[i].startFrame
     const endFrame = i + 1 < anchors.length ? anchors[i + 1].startFrame : totalFrames
-    if (endFrame - startFrame < 1) continue // collided with the next anchor — drop
+    if (endFrame - startFrame < 1) continue
     scenes.push({url: anchors[i].url, startFrame, endFrame, index: scenes.length})
   }
   return scenes
 }
 
-// Full-bleed cross-dissolving image stage with a slow per-scene Ken Burns move.
-// Scenes alternate push-in / pull-back so consecutive shots never drift the
-// same way. Each dissolve is centred on the scene boundary; a scene mounts
-// just before its dissolve and unmounts once the next one fully covers it, so
-// a long reading only ever composites one or two images per frame.
+// Scenes mount just before their dissolve and unmount once covered, so only one or two images composite per frame.
 function BRollStage({scenes}: {scenes: Scene[]}) {
   const frame = useCurrentFrame()
   const {fps} = useVideoConfig()
@@ -98,8 +83,7 @@ function BRollStage({scenes}: {scenes: Scene[]}) {
         const opacity =
           scene.index === 0 ? 1 : tween(frame, scene.startFrame - fade, fade * 2, EASE.soft)
 
-        // The move spans the dissolves on both sides, so a shot is already
-        // travelling as it fades up and still travelling as it fades away.
+        // The move spans both dissolves so the shot is already travelling as it fades in and out.
         const progress = interpolate(
           frame,
           [scene.startFrame - fade, scene.endFrame + fade],
@@ -128,18 +112,13 @@ function BRollStage({scenes}: {scenes: Scene[]}) {
   )
 }
 
-// Persistent gradient scrim: darkens the top (for the progress bar + brand
-// lockup) and the bottom (for chapter cards) while leaving the middle clear so
-// the imagery reads.
 function Scrim() {
   return (
     <AbsoluteFill className="bg-[linear-gradient(to_bottom,rgba(12,12,12,0.62)_0%,rgba(12,12,12,0.16)_20%,transparent_40%,transparent_52%,rgba(12,12,12,0.5)_78%,rgba(12,12,12,0.85)_100%)]" />
   )
 }
 
-// Thin broadcast progress bar across the very top — fills 0→100% across the
-// whole reading so viewers can gauge how much is left, with a tick at each
-// chapter. Rendered last so it stays visible over the intro/outro cards.
+// Rendered after the intro/outro cards so it stays visible over them.
 function ProgressBar({chapters, timedChunks}: {chapters: Chapter[]; timedChunks: TimedChunk[]}) {
   const frame = useCurrentFrame()
   const {durationInFrames} = useVideoConfig()
@@ -167,9 +146,6 @@ function ProgressBar({chapters, timedChunks}: {chapters: Chapter[]; timedChunks:
   )
 }
 
-// Persistent top-left brand lockup + byline. Slides in as the intro card
-// clears so the two don't overlap, and is held back during the outro by the
-// outro scrim sitting above it.
 function BrandLockup({brandName, authorName}: {brandName: string; authorName: string}) {
   const frame = useCurrentFrame()
   const {fps} = useVideoConfig()
@@ -189,10 +165,7 @@ function BrandLockup({brandName, authorName}: {brandName: string; authorName: st
   )
 }
 
-// Chapter cards: one per H2/H3 heading, a lower third that opens at the
-// heading's narration chunk, numbered in document order. Sits above the band
-// where players draw closed captions. A card yields early if the next chapter
-// arrives before its hold is up.
+// Lower thirds sit above the band where players draw closed captions.
 function ChapterCards({chapters, timedChunks}: {chapters: Chapter[]; timedChunks: TimedChunk[]}) {
   const frame = useCurrentFrame()
   const {fps, durationInFrames} = useVideoConfig()
@@ -257,9 +230,6 @@ function ChapterCards({chapters, timedChunks}: {chapters: Chapter[]; timedChunks
   )
 }
 
-// Intro title card over the opening b-roll: kicker, headline, rule, byline —
-// staggered in, held, then lifted away as the b-roll takes over. The scrim is
-// already down on frame 0 so the video never opens on a bare image.
 function IntroCard({
   kicker,
   title,
@@ -328,10 +298,6 @@ function IntroCard({
   )
 }
 
-// Outro brand card over the closing b-roll, anchored to the end of the
-// timeline. This composition IS the full article read aloud, so there's no
-// "read more" CTA — the reading resolves on the brand wordmark with the
-// article title as a sign-off, and <FadeToBlack> closes the video.
 function OutroCard({brandName, title}: {brandName: string; title: string}) {
   const frame = useCurrentFrame()
   const {fps, durationInFrames} = useVideoConfig()
@@ -351,32 +317,30 @@ function OutroCard({brandName, title}: {brandName: string; title: string}) {
       className="flex flex-col items-center justify-center bg-[rgba(12,12,12,0.72)]"
       style={{opacity: scrim}}
     >
-        <span
-          className="mb-8 size-5"
-          style={{backgroundColor: COLORS.highlight, transform: `scale(${mark})`}}
-        />
-        <p
-          className="m-0 text-[64px] leading-[1.1] font-bold tracking-[-0.03em] text-white"
-          style={blockReveal(wordmark, 30)}
-        >
-          {brandName}
-        </p>
-        <div
-          className="mt-7 mb-6 h-[3px] w-28"
-          style={{backgroundColor: COLORS.highlight, transform: `scaleX(${rule})`}}
-        />
-        <p
-          className="m-0 line-clamp-1 max-w-[70%] text-center font-serif text-[30px] text-white/75 italic"
-          style={{opacity: signOff, transform: `translateY(${(1 - signOff) * 12}px)`}}
-        >
-          {title}
-        </p>
+      <span
+        className="mb-8 size-5"
+        style={{backgroundColor: COLORS.highlight, transform: `scale(${mark})`}}
+      />
+      <p
+        className="m-0 text-[64px] leading-[1.1] font-bold tracking-[-0.03em] text-white"
+        style={blockReveal(wordmark, 30)}
+      >
+        {brandName}
+      </p>
+      <div
+        className="mt-7 mb-6 h-[3px] w-28"
+        style={{backgroundColor: COLORS.highlight, transform: `scaleX(${rule})`}}
+      />
+      <p
+        className="m-0 line-clamp-1 max-w-[70%] text-center font-serif text-[30px] text-white/75 italic"
+        style={{opacity: signOff, transform: `translateY(${(1 - signOff) * 12}px)`}}
+      >
+        {title}
+      </p>
     </AbsoluteFill>
   )
 }
 
-// Final fade to black over everything (chrome included), landing on the last
-// frame. Skipped with the outro on readings too short to hold one.
 function FadeToBlack() {
   const frame = useCurrentFrame()
   const {fps, durationInFrames} = useVideoConfig()
@@ -401,8 +365,6 @@ export const ArticleNarrated: React.FC<ArticleNarratedProps> = ({
   const {fps, durationInFrames} = useVideoConfig()
   const brand = brandName?.trim() || DEFAULT_BRAND
 
-  // Walk the chunks once, computing each chunk's absolute start/end frame so the
-  // b-roll, chapter cards and audio sequences all share one timeline.
   let frameOffset = 0
   const timedChunks: TimedChunk[] = chunks.map((chunk) => {
     const chunkFrames = Math.max(1, Math.ceil(chunk.durationSeconds * fps))
@@ -433,8 +395,7 @@ export const ArticleNarrated: React.FC<ArticleNarratedProps> = ({
       <FadeToBlack />
 
       {timedChunks.map((chunk) =>
-        // Guard the empty-`audioUrl` demo/preview chunks — Remotion's <Audio>
-        // throws on an empty src. Real renders always have a Cloudinary URL.
+        // Remotion's <Audio> throws on an empty src (demo/preview chunks have no audioUrl).
         chunk.audioUrl ? (
           <Sequence
             key={chunk.id}

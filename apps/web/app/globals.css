@@ -1,10 +1,6 @@
 @import 'tailwindcss';
 
-/*
- * Theme tokens. These mirror remotion/tailwind.css and COLORS in
- * @template/video-core so the site and the rendered videos share one palette.
- * Swap these five colors to rebrand the whole template.
- */
+/* Mirror remotion/tailwind.css and COLORS in @template/video-core so the site and videos share one palette. */
 @theme {
   --color-background: #f5f4f0;
   --color-foreground: #141414;

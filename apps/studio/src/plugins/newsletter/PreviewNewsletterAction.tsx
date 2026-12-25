@@ -4,10 +4,6 @@ import {EyeOpenIcon} from '@sanity/icons'
 import {useStudioUserToken} from '../../lib/useStudioClient'
 import {EmailPreviewIframe} from './EmailPreviewIframe'
 
-// Modal iframe that loads the server-rendered preview. The route reads from
-// the `drafts` perspective so editors see what they're composing, not what's
-// been published. EmailPreviewIframe fetches with the editor's Sanity token and
-// injects the HTML via `srcDoc` — no secret in client JS, no token in the URL.
 export const PreviewNewsletterAction: DocumentActionComponent = (
   props: DocumentActionProps,
 ): DocumentActionDescription => {
@@ -15,8 +11,7 @@ export const PreviewNewsletterAction: DocumentActionComponent = (
   const userToken = useStudioUserToken()
 
   const baseId = (props.id || '').replace(/^drafts\./, '')
-  const apiUrl =
-    import.meta.env.SANITY_STUDIO_NEWSLETTER_API_URL || 'http://localhost:3000'
+  const apiUrl = import.meta.env.SANITY_STUDIO_NEWSLETTER_API_URL || 'http://localhost:3000'
   const previewUrl = `${apiUrl}/api/newsletter/preview?id=${encodeURIComponent(baseId)}`
 
   return {

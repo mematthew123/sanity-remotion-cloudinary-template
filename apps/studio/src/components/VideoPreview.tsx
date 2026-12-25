@@ -1,11 +1,8 @@
 import {useMemo} from 'react'
 import type {UserViewComponent} from 'sanity/structure'
 import {Badge, Box, Card, Flex, Stack, Text} from '@sanity/ui'
+// `/registry`, not the barrel — the barrel drags Remotion into the Studio bundle.
 import {findComposition} from '@template/video-core/registry'
-
-// React-free metadata import (`/registry`, not the barrel): the composition
-// catalog gives us a human label for the `template` id without dragging Remotion
-// into the Studio bundle. The player itself is a plain <video> — no Remotion.
 
 type VideoDoc = {
   title?: string
@@ -17,7 +14,6 @@ type VideoDoc = {
   cloudinaryUrl?: string
   errorMessage?: string
 }
-
 
 const previewStyle = {
   display: 'block',
@@ -32,7 +28,10 @@ const previewStyle = {
 export const VideoPreview: UserViewComponent = ({document}) => {
   const doc = document.displayed as unknown as VideoDoc
 
-  const meta = useMemo(() => (doc.template ? findComposition(doc.template) : undefined), [doc.template])
+  const meta = useMemo(
+    () => (doc.template ? findComposition(doc.template) : undefined),
+    [doc.template],
+  )
   const width = doc.width ?? meta?.width ?? 1080
   const height = doc.height ?? meta?.height ?? 1080
   const isPortrait = height > width

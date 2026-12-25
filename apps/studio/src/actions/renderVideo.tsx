@@ -4,21 +4,15 @@ import {
   type DocumentActionDescription,
   type DocumentActionProps,
 } from 'sanity'
-// `useToast` is in @sanity/ui — not re-exported from the `sanity` barrel in v5.
 import {useToast} from '@sanity/ui'
 import {PlayIcon, SparklesIcon} from '@sanity/icons'
 import {extractNarrationScenes, type CompositionId} from '@template/video-core/registry'
 import {cleanVideoCopy, type ArticleVideoProps} from '@template/video-core/types'
 import {useStudioClient, useStudioUserToken} from '../lib/useStudioClient'
 
-// Shown when the editor's Sanity session exposes no token (e.g. cookie-based
-// auth). The render routes still accept the server-side VIDEO_RENDER_SECRET for
-// automation, but the interactive trigger relies on the editor's own token.
 const NO_TOKEN_MESSAGE =
   'No Sanity session token available — sign in again, or use the server-side render secret for automation.'
 
-// Fields the render route needs that the snapshot lacks (author name and image
-// URL live behind references/assets).
 type ResolvedPostFields = {
   title?: string
   excerpt?: string
@@ -56,14 +50,7 @@ const POST_FIELDS_QUERY = `${NEWEST_POST}{
   videoCopy
 }`
 
-/**
- * Builds a "Render" document action for one Remotion composition: snapshots the
- * post, assembles `ArticleVideoProps`, and POSTs to the render route.
- */
-function makeRenderAction(
-  compositionId: CompositionId,
-  label: string,
-): DocumentActionComponent {
+function makeRenderAction(compositionId: CompositionId, label: string): DocumentActionComponent {
   function RenderAction(props: DocumentActionProps): DocumentActionDescription {
     const [isRendering, setIsRendering] = useState(false)
     const [confirmReplace, setConfirmReplace] = useState(false)
@@ -123,8 +110,7 @@ function makeRenderAction(
               : 'Video ready — see the Videos list',
           })
         } else {
-          const errorDescription =
-            typeof data.error === 'string' ? data.error : res.statusText
+          const errorDescription = typeof data.error === 'string' ? data.error : res.statusText
           toast.push({
             status: 'error',
             title: 'Render failed',
@@ -185,12 +171,7 @@ function makeRenderAction(
 export const RenderArticlePromo = makeRenderAction('article-promo', 'Promo (1:1)')
 export const RenderArticleTeaser = makeRenderAction('article-teaser', 'Teaser (9:16)')
 
-// =============================================================================
-// Narrated reading — separate action: props diverge from ArticleVideoProps. It
-// reads `post.voiceoverChunks` (from the generate-voiceover step) instead of
-// `post.videoCopy` and passes the chunks straight to the composition.
-// =============================================================================
-
+// Narrated reading is a separate action: its props diverge from ArticleVideoProps (voiceoverChunks, not videoCopy).
 const NARRATED_FIELDS_QUERY = `${NEWEST_POST}{
   title,
   publishedAt,
@@ -241,8 +222,7 @@ function RenderArticleNarratedAction(props: DocumentActionProps): DocumentAction
         return
       }
 
-      // Every chunk needs a non-zero duration so calculateMetadata sums right;
-      // bail loud rather than render an empty video.
+      // calculateMetadata sums chunk durations; bail loud rather than render an empty video.
       const totalSeconds = chunks.reduce((sum, c) => sum + (c.durationSeconds ?? 0), 0)
       if (totalSeconds <= 0) {
         toast.push({
@@ -254,8 +234,6 @@ function RenderArticleNarratedAction(props: DocumentActionProps): DocumentAction
         return
       }
 
-      // Chapter cards (H2/H3) + b-roll, in lockstep with the chunks (same body
-      // order).
       const {chapters, images} = extractNarrationScenes(resolved?.body)
 
       const inputProps = {
@@ -310,8 +288,7 @@ function RenderArticleNarratedAction(props: DocumentActionProps): DocumentAction
             : 'Narrated reading ready — see the Videos list',
         })
       } else {
-        const errorDescription =
-          typeof data.error === 'string' ? data.error : res.statusText
+        const errorDescription = typeof data.error === 'string' ? data.error : res.statusText
         toast.push({
           status: 'error',
           title: 'Render failed',
@@ -368,12 +345,6 @@ RenderArticleNarratedAction.displayName = 'Render_article_narrated'
 
 export const RenderArticleNarrated: DocumentActionComponent = RenderArticleNarratedAction
 
-// =============================================================================
-// Generate voiceover — Studio trigger for the same TTS pipeline the CLI runs,
-// so editors can refresh narration. Re-runs hit the Cloudinary cache; only
-// changed paragraphs re-bill ElevenLabs.
-// =============================================================================
-
 function GenerateVoiceoverAction(props: DocumentActionProps): DocumentActionDescription {
   const toast = useToast()
   const [busy, setBusy] = useState(false)
@@ -412,7 +383,11 @@ function GenerateVoiceoverAction(props: DocumentActionProps): DocumentActionDesc
         estimatedFreshCostUsd?: number
       }
       if (!res.ok) {
-        toast.push({status: 'error', title: 'Dry-run failed', description: data.error ?? res.statusText})
+        toast.push({
+          status: 'error',
+          title: 'Dry-run failed',
+          description: data.error ?? res.statusText,
+        })
         return
       }
       setDryRunInfo({

@@ -1,16 +1,11 @@
 import {useEffect, useState} from 'react'
 import type {SanityClient} from 'sanity'
 
-// Default brandVoice document id. The AI Assist menu exposes
-// one action per voice doc found in the dataset; this id is the fallback
-// used to highlight the "preferred" voice when `post.voice` is unset.
-// All voice docs are seeded from `voices/*.md` by `scripts/seed-brand-voices.ts`.
 const DEFAULT_VOICE_DOC_ID = 'brand-voice'
 
 export type VoiceDoc = {_id: string; name: string | null}
 
-// Module-level cache so we don't re-query voices for every field render.
-// Voices change rarely; a Studio reload picks up new voices.
+// Module-level cache: new voices appear only after a Studio reload.
 let voicesCache: VoiceDoc[] | null = null
 let voicesPromise: Promise<VoiceDoc[]> | null = null
 
@@ -20,9 +15,7 @@ export function useVoices(client: SanityClient): VoiceDoc[] {
     if (voicesCache) return
     if (!voicesPromise) {
       voicesPromise = client
-        .fetch<VoiceDoc[]>(
-          `*[_type == "brandVoice"] | order(name asc, _id asc){_id, name}`,
-        )
+        .fetch<VoiceDoc[]>(`*[_type == "brandVoice"] | order(name asc, _id asc){_id, name}`)
         .catch(() => [] as VoiceDoc[])
     }
     let cancelled = false

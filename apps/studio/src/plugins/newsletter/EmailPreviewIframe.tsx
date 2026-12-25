@@ -1,12 +1,7 @@
 import {useEffect, useState} from 'react'
 import {Box, Flex, Spinner, Text} from '@sanity/ui'
 
-// Loads a server-rendered email preview into an iframe WITHOUT putting the
-// editor's Sanity token in a URL. We fetch() the route with the token in an
-// Authorization header (validated server-side as a write-capable project member)
-// and inject the returned HTML via `srcDoc`. The old approach passed a shared
-// secret as a `?secret=` query param — that secret was bundled into the Studio's
-// client JS and leaked into request logs/history; this avoids both.
+// Fetches with the token in a header and injects via `srcDoc`, so the token never appears in a URL.
 export function EmailPreviewIframe({
   url,
   token,
@@ -35,7 +30,6 @@ export function EmailPreviewIframe({
           setHtml(text)
           return
         }
-        // Error bodies are JSON ({error}); fall back to raw text.
         let message = res.statusText
         try {
           message = (JSON.parse(text) as {error?: string}).error ?? text
