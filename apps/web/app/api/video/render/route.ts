@@ -1,4 +1,4 @@
-import {NextRequest, NextResponse} from 'next/server'
+import {after, NextRequest, NextResponse} from 'next/server'
 import {
   addBundleToSandbox,
   createSandbox,
@@ -13,20 +13,30 @@ import {v2 as cloudinary} from 'cloudinary'
 // ("Remotion requires React.createContext"). /registry is React-free metadata.
 import {findComposition, eagerTransformsFor, snapshotVariants} from '@template/video-core/registry'
 import {withCloudinaryAnalytics} from '@/lib/cloudinaryDelivery'
+import {createLimiter} from '@/lib/rateLimit'
+import {findDisallowedMediaUrl} from '@/lib/renderUrlAllowlist'
 import {authorizeStudioRequest} from '@/lib/validateStudioUser'
 
-import {randomUUID} from 'node:crypto'
+import {createHash, randomUUID} from 'node:crypto'
 import {rm, unlink} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {makeCancelSignal} from '@remotion/renderer'
 
 import {bundleRemotionProject, renderLocally} from './helpers'
+import {
+  canonicalPostId,
+  renderFilename,
+  stagedRenderPath,
+  stagingPrefix,
+  sweepStaleStagedRenders,
+} from './render-assets'
 import {restoreSnapshot} from './restore-snapshot'
 
 export const maxDuration = 800 // Vercel Pro ceiling. Narrated renders take ~5-7 min; promo/teaser <60s.
 
 const SOFT_DEADLINE_MS = (maxDuration - 80) * 1000
+const STALE_AFTER_MS = (maxDuration + 60) * 1000
 
 const RENDER_SECRET = process.env.VIDEO_RENDER_SECRET
 
@@ -39,6 +49,8 @@ cloudinary.config({
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET,
 })
+
+const limitRender = createLimiter({prefix: 'render', limit: 10, windowSeconds: 600})
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -57,7 +69,7 @@ function isStaleInFlight(doc: ExistingVideo): boolean {
   if (doc.status === 'ready') return false
   const startedAt = doc.renderStartedAt ? Date.parse(doc.renderStartedAt) : NaN
   const ageMs = Number.isNaN(startedAt) ? Infinity : Date.now() - startedAt
-  return ageMs > (maxDuration + 60) * 1000
+  return ageMs > STALE_AFTER_MS
 }
 
 export async function POST(req: NextRequest) {
@@ -70,6 +82,11 @@ export async function POST(req: NextRequest) {
   const useLocalRender =
     !process.env.VERCEL && (process.env.LOCAL_RENDER === 'true' || !BLOB_TOKEN)
 
+  const authHeader = req.headers.get('authorization')
+  if (!(await authorizeStudioRequest(authHeader, RENDER_SECRET))) {
+    return NextResponse.json({error: 'Unauthorized'}, {status: 401, headers: corsHeaders})
+  }
+
   if (!useLocalRender && !BLOB_TOKEN) {
     return NextResponse.json(
       {
@@ -78,11 +95,6 @@ export async function POST(req: NextRequest) {
       },
       {status: 500, headers: corsHeaders},
     )
-  }
-
-  const authHeader = req.headers.get('authorization')
-  if (!(await authorizeStudioRequest(authHeader, RENDER_SECRET))) {
-    return NextResponse.json({error: 'Unauthorized'}, {status: 401, headers: corsHeaders})
   }
 
   // Lazy-init the Sanity client so an unconfigured dev server returns a clean
@@ -107,10 +119,27 @@ export async function POST(req: NextRequest) {
     token,
   })
 
+  const rateLimit = await limitRender(
+    createHash('sha256')
+      .update((authHeader ?? '').replace(/^Bearer\s+/i, ''))
+      .digest('hex'),
+  )
+  if (rateLimit.limited) {
+    return NextResponse.json(
+      {error: 'Too many render requests. Wait a few minutes and try again.'},
+      {status: 429, headers: corsHeaders},
+    )
+  }
+  const refunded = async (body: Record<string, unknown>, status: number) => {
+    await rateLimit.refund()
+    return NextResponse.json(body, {status, headers: corsHeaders})
+  }
+
   let sanityDocId: string | null = null
   // Sandbox / Blob handles, tracked for cleanup on success and error paths.
   let sandbox: Awaited<ReturnType<typeof createSandbox>> | null = null
-  let blobUrl: string | null = null
+  let sandboxPromise: ReturnType<typeof createSandbox> | null = null
+  let stagedBlobPath: string | null = null
   // Local-render temp file, tracked for cleanup on success and error paths.
   let localFilePath: string | null = null
   let localBundleDir: string | null = null
@@ -121,60 +150,79 @@ export async function POST(req: NextRequest) {
     // Dimensions and timing come from the registry and the rendered file, never
     // the request body: the composition defines its size, and duration can be
     // data-driven (`calculateMetadata`), so only the output knows it.
-    const {compositionId, inputProps, postId} = body
+    const {compositionId, inputProps} = body
+    const postId = canonicalPostId(body.postId)
     const replace = body.replace === true
 
     if (!compositionId) {
-      return NextResponse.json(
-        {error: 'Missing compositionId'},
-        {status: 400, headers: corsHeaders},
-      )
+      return refunded({error: 'Missing compositionId'}, 400)
     }
 
     const meta = findComposition(compositionId)
     if (!meta) {
-      return NextResponse.json(
-        {error: `Unknown compositionId: ${compositionId}`},
-        {status: 400, headers: corsHeaders},
-      )
+      return refunded({error: `Unknown compositionId: ${compositionId}`}, 400)
     }
 
     const propsResult = meta.schema.safeParse(inputProps)
     if (!propsResult.success) {
-      return NextResponse.json(
-        {error: 'Invalid inputProps', details: propsResult.error.flatten()},
-        {status: 400, headers: corsHeaders},
-      )
+      return refunded({error: 'Invalid inputProps', details: propsResult.error.flatten()}, 400)
     }
     const validatedProps = propsResult.data as {title: string}
 
-    if (postId) {
-      const existing = await sanityClient.fetch<ExistingVideo[]>(
-        `*[_type == "video" && post._ref == $postId && template == $template && status in ["ready", "rendering", "uploading"]]{ _id, _createdAt, status, renderStartedAt }`,
-        {postId, template: compositionId},
+    const disallowedField = findDisallowedMediaUrl(validatedProps, {
+      projectId,
+      dataset,
+      cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+    })
+    if (disallowedField) {
+      return refunded(
+        {
+          error: `inputProps.${disallowedField} is not an allowed media URL (must be https on this project's cdn.sanity.io or this Cloudinary cloud; see RENDER_ALLOWED_MEDIA_HOSTS in docs/configuration.md)`,
+        },
+        400,
       )
+    }
 
-      for (const doc of existing.filter(isStaleInFlight)) {
-        await sanityClient
-          .patch(doc._id)
-          .set({
-            status: 'failed',
-            errorMessage:
-              'Render did not finish and was reclaimed (the function was likely killed mid-render). A new render was started.',
-          })
-          .commit()
-          .catch(() => undefined)
-      }
+    if (!postId) {
+      return refunded({error: 'Missing postId'}, 400)
+    }
+    const postExists = await sanityClient.fetch<boolean>(
+      `count(*[_type == "post" && _id in [$postId, "drafts." + $postId]]) > 0`,
+      {postId},
+    )
+    if (!postExists) {
+      return refunded({error: `No post found for postId: ${postId}`}, 400)
+    }
 
-      const blocking =
-        existing.find((doc) => doc.status !== 'ready' && !isStaleInFlight(doc)) ??
-        (replace ? undefined : existing.find((doc) => doc.status === 'ready'))
-      if (blocking) {
-        return NextResponse.json(
-          {success: true, documentId: blocking._id, status: blocking.status, idempotent: true},
-          {status: 200, headers: corsHeaders},
-        )
-      }
+    const staleIds = await sanityClient.fetch<string[]>(
+      `*[_type == "video" && status in ["rendering", "uploading"] && (!defined(renderStartedAt) || renderStartedAt < $cutoff)]._id`,
+      {cutoff: new Date(Date.now() - STALE_AFTER_MS).toISOString()},
+    )
+    for (const id of staleIds) {
+      await sanityClient
+        .patch(id)
+        .set({
+          status: 'failed',
+          errorMessage:
+            'Render did not finish and was reclaimed (the function was likely killed mid-render). Render again.',
+        })
+        .commit()
+        .catch(() => undefined)
+    }
+
+    const existing = await sanityClient.fetch<ExistingVideo[]>(
+      `*[_type == "video" && post._ref == $postId && template == $template && status in ["ready", "rendering", "uploading"]]{ _id, _createdAt, status, renderStartedAt }`,
+      {postId, template: compositionId},
+    )
+
+    const blocking =
+      existing.find((doc) => doc.status !== 'ready' && !isStaleInFlight(doc)) ??
+      (replace ? undefined : existing.find((doc) => doc.status === 'ready'))
+    if (blocking) {
+      return refunded(
+        {success: true, documentId: blocking._id, status: blocking.status, idempotent: true},
+        200,
+      )
     }
 
     // Create the video doc (status: 'rendering'). It back-references its post;
@@ -184,7 +232,7 @@ export async function POST(req: NextRequest) {
       title: `${validatedProps.title} — ${meta.label}`,
       status: 'rendering',
       renderStartedAt: new Date().toISOString(),
-      ...(postId ? {post: {_type: 'reference', _ref: postId, _weak: true}} : {}),
+      post: {_type: 'reference', _ref: postId, _weak: true},
       format: 'mp4',
       template: compositionId,
       width: meta.width,
@@ -195,32 +243,23 @@ export async function POST(req: NextRequest) {
     sanityDocId = sanityDoc._id
     console.log('Video document created with status: rendering', sanityDocId)
 
-    if (postId) {
-      const inFlight = await sanityClient.fetch<ExistingVideo[]>(
-        `*[_type == "video" && post._ref == $postId && template == $template && status in ["rendering", "uploading"]]{ _id, _createdAt, status, renderStartedAt }`,
-        {postId, template: compositionId},
+    const inFlight = await sanityClient.fetch<ExistingVideo[]>(
+      `*[_type == "video" && post._ref == $postId && template == $template && status in ["rendering", "uploading"]]{ _id, _createdAt, status, renderStartedAt }`,
+      {postId, template: compositionId},
+    )
+    const winner = inFlight
+      .filter((doc) => !isStaleInFlight(doc))
+      .sort((a, b) => a._createdAt.localeCompare(b._createdAt) || a._id.localeCompare(b._id))[0]
+    if (winner && winner._id !== sanityDocId) {
+      await sanityClient.delete(sanityDocId).catch(() => undefined)
+      sanityDocId = null
+      return refunded(
+        {success: true, documentId: winner._id, status: winner.status, idempotent: true},
+        200,
       )
-      const winner = inFlight
-        .filter((doc) => !isStaleInFlight(doc))
-        .sort((a, b) => a._createdAt.localeCompare(b._createdAt) || a._id.localeCompare(b._id))[0]
-      if (winner && winner._id !== sanityDocId) {
-        await sanityClient.delete(sanityDocId).catch(() => undefined)
-        sanityDocId = null
-        return NextResponse.json(
-          {success: true, documentId: winner._id, status: winner.status, idempotent: true},
-          {status: 200, headers: corsHeaders},
-        )
-      }
     }
 
-    // Fold the post id (or doc id) into the public_id so two different posts
-    // sharing a title + composition don't collide on one asset — `overwrite:
-    // true` below would let the second clobber the first. Keying on postId
-    // keeps a re-render of the same post idempotent (overwrites its own asset).
-    const idSuffix = (postId ?? sanityDocId).replace(/[^a-z0-9]/gi, '').slice(-8)
-    const filename = `${validatedProps.title}-${compositionId}-${idSuffix}`
-      .toLowerCase()
-      .replace(/[^a-z0-9-]/g, '-')
+    const filename = renderFilename(postId, compositionId)
 
     // Narrated renders are CPU-bound, so give them 8 vCPU on the sandbox to
     // render frames in parallel; promo/teaser stay on the default.
@@ -281,13 +320,18 @@ export async function POST(req: NextRequest) {
         throw new Error('BLOB_READ_WRITE_TOKEN required for the Vercel Sandbox render path')
       }
 
+      const prefix = stagingPrefix(projectId, dataset)
+      const sweep = sweepStaleStagedRenders(BLOB_TOKEN, prefix, Date.now() - STALE_AFTER_MS)
+        .catch((error) => console.warn('Failed to sweep stale render staging blobs:', error))
+      after(() => sweep)
+
       // Spin up a Vercel Sandbox. On Vercel resume from the build-time snapshot
       // (fast, includes the bundle); locally create a fresh one and add the
       // bundle per request.
-      sandbox = await beforeDeadline(
-        'sandbox-setup',
-        process.env.VERCEL ? restoreSnapshot({vcpus: sandboxVcpus}) : createSandbox(),
-      )
+      sandboxPromise = process.env.VERCEL
+        ? restoreSnapshot({vcpus: sandboxVcpus})
+        : createSandbox()
+      sandbox = await beforeDeadline('sandbox-setup', sandboxPromise)
 
       // Default sandbox timeout is 5 min; narrated renders take 5–7 min of
       // work, so extend it (bounded by the route's maxDuration).
@@ -327,17 +371,18 @@ export async function POST(req: NextRequest) {
 
       // Stage the MP4 on Vercel Blob with a public URL so Cloudinary can fetch
       // it directly.
+      stagedBlobPath = stagedRenderPath(prefix)
       const {url: stagedBlobUrl} = await beforeDeadline(
         'blob-staging',
         uploadToVercelBlob({
           sandbox,
           sandboxFilePath,
+          blobPath: stagedBlobPath,
           contentType,
           blobToken: BLOB_TOKEN,
           access: 'public',
         }),
       )
-      blobUrl = stagedBlobUrl
       uploadSource = stagedBlobUrl
     }
 
@@ -374,9 +419,9 @@ export async function POST(req: NextRequest) {
       if (localFilePath) {
         await unlink(localFilePath)
         localFilePath = null
-      } else if (blobUrl) {
-        await deleteBlob(blobUrl, {token: BLOB_TOKEN})
-        blobUrl = null
+      } else if (stagedBlobPath) {
+        await deleteBlob(stagedBlobPath, {token: BLOB_TOKEN})
+        stagedBlobPath = null
       }
     } catch (cleanupError) {
       console.warn('Failed to delete render staging file:', cleanupError)
@@ -411,18 +456,16 @@ export async function POST(req: NextRequest) {
       })
       .commit()
 
-    if (postId) {
-      const previous = await sanityClient.fetch<string[]>(
-        `*[_type == "video" && post._ref == $postId && template == $template && status == "ready" && _id != $id]._id`,
-        {postId, template: compositionId, id: sanityDocId},
-      )
-      for (const id of previous) {
-        await sanityClient
-          .patch(id)
-          .set({status: 'replaced'})
-          .commit()
-          .catch((err) => console.warn('Failed to retire replaced video', id, err))
-      }
+    const previous = await sanityClient.fetch<string[]>(
+      `*[_type == "video" && post._ref == $postId && template == $template && status == "ready" && _id != $id]._id`,
+      {postId, template: compositionId, id: sanityDocId},
+    )
+    for (const id of previous) {
+      await sanityClient
+        .patch(id)
+        .set({status: 'replaced'})
+        .commit()
+        .catch((err) => console.warn('Failed to retire replaced video', id, err))
     }
 
     console.log('Video uploaded to Cloudinary, status: ready', {
@@ -465,13 +508,6 @@ export async function POST(req: NextRequest) {
         // ignore
       }
     }
-    if (blobUrl) {
-      try {
-        await deleteBlob(blobUrl, {token: BLOB_TOKEN})
-      } catch {
-        // ignore
-      }
-    }
 
     return NextResponse.json(
       {error: error instanceof Error ? error.message : 'Render failed'},
@@ -481,7 +517,17 @@ export async function POST(req: NextRequest) {
     clearTimeout(deadlineTimer)
     // Stop explicitly to release the slot now rather than at the idle timeout.
     if (sandbox) {
-      await sandbox.stop().catch(() => undefined)
+      await sandbox
+        .stop(stagedBlobPath ? {blocking: true, signal: AbortSignal.timeout(20_000)} : undefined)
+        .catch(() => undefined)
+    } else if (sandboxPromise) {
+      const lateStop = sandboxPromise.then((late) => late.stop()).catch(() => undefined)
+      after(() => lateStop)
+    }
+    if (stagedBlobPath) {
+      await deleteBlob(stagedBlobPath, {token: BLOB_TOKEN}).catch((cleanupError) =>
+        console.warn('Failed to delete render staging blob:', cleanupError),
+      )
     }
     if (localBundleDir) {
       await rm(localBundleDir, {recursive: true, force: true}).catch(() => undefined)
