@@ -125,7 +125,7 @@ export const postType = defineType({
               title: 'Duration (seconds)',
               type: 'number',
               description:
-                'Captured from Cloudinary at upload. Drives the ArticleNarrated composition\'s calculateMetadata so total length is known synchronously.',
+                "Captured from Cloudinary at upload. Drives the ArticleNarrated composition's calculateMetadata so total length is known synchronously.",
             }),
             defineField({
               name: 'words',

@@ -10,8 +10,7 @@ export const PreviewWelcomeEmailAction: DocumentActionComponent = (
   const [open, setOpen] = useState(false)
   const userToken = useStudioUserToken()
 
-  const apiUrl =
-    import.meta.env.SANITY_STUDIO_NEWSLETTER_API_URL || 'http://localhost:3000'
+  const apiUrl = import.meta.env.SANITY_STUDIO_NEWSLETTER_API_URL || 'http://localhost:3000'
   const previewUrl = `${apiUrl}/api/newsletter/welcome-preview`
 
   return {

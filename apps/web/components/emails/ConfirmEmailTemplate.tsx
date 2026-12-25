@@ -8,13 +8,13 @@ import {
   Preview,
   Section,
   Text,
-} from '@react-email/components';
-import {emailStyles as styles} from './shared';
+} from '@react-email/components'
+import {emailStyles as styles} from './shared'
 
 export interface ConfirmEmailTemplateProps {
-  confirmUrl: string;
-  subject: string;
-  body: string;
+  confirmUrl: string
+  subject: string
+  body: string
 }
 
 export function ConfirmEmailTemplate({confirmUrl, subject, body}: ConfirmEmailTemplateProps) {
@@ -42,7 +42,7 @@ export function ConfirmEmailTemplate({confirmUrl, subject, body}: ConfirmEmailTe
         </Container>
       </Body>
     </Html>
-  );
+  )
 }
 
-export default ConfirmEmailTemplate;
+export default ConfirmEmailTemplate

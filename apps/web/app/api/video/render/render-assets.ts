@@ -39,10 +39,11 @@ export async function sweepStaleStagedRenders(
   do {
     const page = await store.list({prefix, token, cursor})
     const stale = page.blobs
-      .filter(({pathname, uploadedAt}) =>
-        uploadedAt.getTime() < cutoff &&
-        pathname.startsWith(prefix) &&
-        /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\.mp4$/.test(pathname.slice(prefix.length)),
+      .filter(
+        ({pathname, uploadedAt}) =>
+          uploadedAt.getTime() < cutoff &&
+          pathname.startsWith(prefix) &&
+          /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\.mp4$/.test(pathname.slice(prefix.length)),
       )
       .map(({pathname}) => pathname)
     if (stale.length) await store.del(stale, {token})

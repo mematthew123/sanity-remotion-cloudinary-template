@@ -10,22 +10,22 @@ import {
   Preview,
   Section,
   Text,
-} from '@react-email/components';
-import type {NewsletterForSend} from '@/lib/sanity.queries';
-import {Hero, emailStyles as styles, renderIntro} from './shared';
+} from '@react-email/components'
+import type {NewsletterForSend} from '@/lib/sanity.queries'
+import {Hero, emailStyles as styles, renderIntro} from './shared'
 
 export interface NewsletterTemplateProps {
-  newsletter: NewsletterForSend;
-  siteUrl: string;
+  newsletter: NewsletterForSend
+  siteUrl: string
   // Undefined falls back to Resend Broadcasts' placeholder, which Resend substitutes per recipient.
-  unsubscribeUrl?: string;
+  unsubscribeUrl?: string
 }
 
 export function NewsletterTemplate({newsletter, siteUrl, unsubscribeUrl}: NewsletterTemplateProps) {
-  const {subject, previewText, intro, video, post} = newsletter;
-  const heroUrl = video?.gifUrl ?? video?.posterUrl ?? null;
-  const heroAlt = video?.title ?? 'Video preview';
-  const ctaHref = post?.slug ? `${siteUrl}/posts/${post.slug}` : null;
+  const {subject, previewText, intro, video, post} = newsletter
+  const heroUrl = video?.gifUrl ?? video?.posterUrl ?? null
+  const heroAlt = video?.title ?? 'Video preview'
+  const ctaHref = post?.slug ? `${siteUrl}/posts/${post.slug}` : null
 
   return (
     <Html>
@@ -66,7 +66,7 @@ export function NewsletterTemplate({newsletter, siteUrl, unsubscribeUrl}: Newsle
         </Container>
       </Body>
     </Html>
-  );
+  )
 }
 
-export default NewsletterTemplate;
+export default NewsletterTemplate

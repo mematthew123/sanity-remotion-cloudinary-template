@@ -57,7 +57,9 @@ async function main() {
     },
   })
 
-  console.log(`\nTotal narration: ${result.totalSeconds.toFixed(1)}s (${Math.round(result.totalSeconds / 60)}m)`)
+  console.log(
+    `\nTotal narration: ${result.totalSeconds.toFixed(1)}s (${Math.round(result.totalSeconds / 60)}m)`,
+  )
   console.log(
     `\nDone. ${result.generated} generated, ${result.cacheHits} cached. ${result.chunks.length} chunks written to post.voiceoverChunks.`,
   )

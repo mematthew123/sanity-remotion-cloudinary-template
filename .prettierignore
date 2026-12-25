@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+.agents/
+apps/web/sanity.types.ts
+apps/studio/schema.json
+apps/web/.remotion-bundle/
+apps/web/.vercel/

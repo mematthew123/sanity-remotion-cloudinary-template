@@ -10,21 +10,25 @@ import {
   Preview,
   Section,
   Text,
-} from '@react-email/components';
-import type {WelcomeEmail} from '@/lib/sanity.queries';
-import {Hero, emailStyles as styles, renderIntro} from './shared';
+} from '@react-email/components'
+import type {WelcomeEmail} from '@/lib/sanity.queries'
+import {Hero, emailStyles as styles, renderIntro} from './shared'
 
 export interface WelcomeEmailTemplateProps {
-  welcome: WelcomeEmail;
-  siteUrl: string;
-  unsubscribeUrl?: string;
+  welcome: WelcomeEmail
+  siteUrl: string
+  unsubscribeUrl?: string
 }
 
-export function WelcomeEmailTemplate({welcome, siteUrl, unsubscribeUrl}: WelcomeEmailTemplateProps) {
-  const {subject, previewText, intro, video, post} = welcome;
-  const heroUrl = video?.gifUrl ?? video?.posterUrl ?? null;
-  const heroAlt = video?.title ?? 'Video preview';
-  const ctaHref = post?.slug ? `${siteUrl}/posts/${post.slug}` : null;
+export function WelcomeEmailTemplate({
+  welcome,
+  siteUrl,
+  unsubscribeUrl,
+}: WelcomeEmailTemplateProps) {
+  const {subject, previewText, intro, video, post} = welcome
+  const heroUrl = video?.gifUrl ?? video?.posterUrl ?? null
+  const heroAlt = video?.title ?? 'Video preview'
+  const ctaHref = post?.slug ? `${siteUrl}/posts/${post.slug}` : null
 
   return (
     <Html>
@@ -70,7 +74,7 @@ export function WelcomeEmailTemplate({welcome, siteUrl, unsubscribeUrl}: Welcome
         </Container>
       </Body>
     </Html>
-  );
+  )
 }
 
-export default WelcomeEmailTemplate;
+export default WelcomeEmailTemplate

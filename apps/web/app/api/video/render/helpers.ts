@@ -1,18 +1,20 @@
 import {spawn} from 'node:child_process'
 import {resolve} from 'node:path'
-import {
-  ensureBrowser,
-  selectComposition,
-  renderMedia,
-  type CancelSignal,
-} from '@remotion/renderer'
+import {ensureBrowser, selectComposition, renderMedia, type CancelSignal} from '@remotion/renderer'
 
 // `pnpm exec` because `node-linker=hoisted` puts the remotion binary only in the workspace-root node_modules/.bin.
 export function bundleRemotionProject(bundleDir: string): Promise<void> {
   return new Promise((done, fail) => {
     const child = spawn(
       'pnpm',
-      ['exec', 'remotion', 'bundle', 'remotion/index.ts', '--out-dir', resolve(process.cwd(), bundleDir)],
+      [
+        'exec',
+        'remotion',
+        'bundle',
+        'remotion/index.ts',
+        '--out-dir',
+        resolve(process.cwd(), bundleDir),
+      ],
       {cwd: process.cwd(), stdio: 'inherit'},
     )
     child.on('error', (e) => fail(new Error(`Remotion bundle failed: ${e.message}`)))
@@ -46,7 +48,6 @@ export async function renderLocally(opts: {
     outputLocation,
     inputProps,
     cancelSignal,
-    onProgress: ({renderedFrames, encodedFrames}) =>
-      onProgress?.({renderedFrames, encodedFrames}),
+    onProgress: ({renderedFrames, encodedFrames}) => onProgress?.({renderedFrames, encodedFrames}),
   })
 }

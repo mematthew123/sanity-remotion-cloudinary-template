@@ -63,7 +63,8 @@ export async function authorizeStudioRequest(
 ): Promise<boolean> {
   if (!authHeader) return false
 
-  if (secret && secret !== PLACEHOLDER_SECRET && secureCompare(authHeader, `Bearer ${secret}`)) return true
+  if (secret && secret !== PLACEHOLDER_SECRET && secureCompare(authHeader, `Bearer ${secret}`))
+    return true
 
   const token = authHeader.replace(/^Bearer\s+/i, '')
   if (!token || token === authHeader) return false

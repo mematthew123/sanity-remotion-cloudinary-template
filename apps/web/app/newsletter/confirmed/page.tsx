@@ -1,12 +1,12 @@
-import Link from 'next/link';
-import type {Metadata} from 'next';
+import Link from 'next/link'
+import type {Metadata} from 'next'
 
 export const metadata: Metadata = {
   title: 'Subscription',
   robots: {index: false},
-};
+}
 
-type Status = 'ok' | 'already' | 'invalid' | 'error';
+type Status = 'ok' | 'already' | 'invalid' | 'error'
 
 const COPY: Record<Status, {eyebrow: string; title: string; body: string}> = {
   ok: {
@@ -29,34 +29,32 @@ const COPY: Record<Status, {eyebrow: string; title: string; body: string}> = {
     title: 'We couldn’t confirm that.',
     body: 'Something went wrong on our end. Please try subscribing again in a little while.',
   },
-};
+}
 
 export default async function NewsletterConfirmedPage({
   searchParams,
 }: {
-  searchParams: Promise<{status?: string}>;
+  searchParams: Promise<{status?: string}>
 }) {
-  const {status} = await searchParams;
-  const key: Status = (['ok', 'already', 'invalid', 'error'] as const).includes(
-    status as Status,
-  )
+  const {status} = await searchParams
+  const key: Status = (['ok', 'already', 'invalid', 'error'] as const).includes(status as Status)
     ? (status as Status)
-    : 'error';
-  const copy = COPY[key];
+    : 'error'
+  const copy = COPY[key]
 
   return (
-    <div className='mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-6 py-24 text-center'>
-      <span className='font-mono text-[0.7rem] tracking-[0.25em] text-accent uppercase'>
+    <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-6 py-24 text-center">
+      <span className="font-mono text-[0.7rem] tracking-[0.25em] text-accent uppercase">
         {copy.eyebrow}
       </span>
-      <h1 className='mt-4 font-serif text-4xl tracking-tight sm:text-5xl'>{copy.title}</h1>
-      <p className='mt-5 font-serif text-xl/relaxed text-muted italic'>{copy.body}</p>
+      <h1 className="mt-4 font-serif text-4xl tracking-tight sm:text-5xl">{copy.title}</h1>
+      <p className="mt-5 font-serif text-xl/relaxed text-muted italic">{copy.body}</p>
       <Link
-        href='/'
-        className='mt-10 rounded-lg bg-foreground px-5 py-2.5 font-mono text-xs tracking-wide text-background uppercase transition-colors hover:bg-accent'
+        href="/"
+        className="mt-10 rounded-lg bg-foreground px-5 py-2.5 font-mono text-xs tracking-wide text-background uppercase transition-colors hover:bg-accent"
       >
         Back home
       </Link>
     </div>
-  );
+  )
 }

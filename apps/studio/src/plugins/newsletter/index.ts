@@ -17,9 +17,7 @@ export const newsletterPlugin = definePlugin({
       if (context.schemaType === 'welcomeEmail') {
         return [
           PreviewWelcomeEmailAction,
-          ...prev.filter(
-            (action) => action.action !== 'duplicate' && action.action !== 'delete',
-          ),
+          ...prev.filter((action) => action.action !== 'duplicate' && action.action !== 'delete'),
         ]
       }
       return prev

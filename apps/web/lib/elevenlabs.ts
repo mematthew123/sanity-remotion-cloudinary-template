@@ -79,11 +79,15 @@ export async function forceAlignWords(audio: Buffer, text: string): Promise<Word
 
   if (!res.ok) {
     const errBody = await res.text().catch(() => '')
-    throw new Error(`ElevenLabs forced-alignment ${res.status} ${res.statusText}: ${errBody.slice(0, 500)}`)
+    throw new Error(
+      `ElevenLabs forced-alignment ${res.status} ${res.statusText}: ${errBody.slice(0, 500)}`,
+    )
   }
 
   const data = (await res.json()) as ForcedAlignmentResponse
   return (data.words ?? [])
-    .filter((w) => typeof w.text === 'string' && typeof w.start === 'number' && typeof w.end === 'number')
+    .filter(
+      (w) => typeof w.text === 'string' && typeof w.start === 'number' && typeof w.end === 'number',
+    )
     .map((w) => ({text: w.text as string, start: w.start as number, end: w.end as number}))
 }

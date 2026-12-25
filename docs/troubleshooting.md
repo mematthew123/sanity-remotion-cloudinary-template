@@ -5,7 +5,7 @@ Real issues you're likely to hit, with the actual fix.
 ## Render returns 401 `Session not found`
 
 ```json
-{"errorCode":"SIO-401-ANF","error":"Unauthorized","message":"Session not found"}
+{"errorCode": "SIO-401-ANF", "error": "Unauthorized", "message": "Session not found"}
 ```
 
 `SANITY_API_WRITE_TOKEN` isn't a valid Sanity API token (a name, a partial paste, or some other credential). Create a real one at **Manage → project → API → Tokens** (role **Editor**). Verify:
@@ -18,7 +18,10 @@ curl -s -H "Authorization: Bearer $TOKEN" \
 ## Render returns 401 `projectUserNotFoundError`
 
 ```json
-{"type":"projectUserNotFoundError","description":"project user not found for user ID \"…\" in project \"…\""}
+{
+  "type": "projectUserNotFoundError",
+  "description": "project user not found for user ID \"…\" in project \"…\""
+}
 ```
 
 The token authenticates but its identity **isn't a member of this project** — typically a personal, CLI, or org-admin token. Fix: create the token **from that project's** API → Tokens screen (which mints a project robot member with the chosen role), not from elsewhere. The same value must pass the `count(*)` check above.

@@ -1,18 +1,18 @@
-import type { MetadataRoute } from 'next';
-import { client } from '@/lib/sanity.client';
-import { SITEMAP_QUERY } from '@/lib/sanity.queries';
-import { SITE_URL, absoluteUrl } from '@/lib/siteUrl';
+import type {MetadataRoute} from 'next'
+import {client} from '@/lib/sanity.client'
+import {SITEMAP_QUERY} from '@/lib/sanity.queries'
+import {SITE_URL, absoluteUrl} from '@/lib/siteUrl'
 
-export const revalidate = 300;
+export const revalidate = 300
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const posts = await client.fetch(SITEMAP_QUERY);
+  const posts = await client.fetch(SITEMAP_QUERY)
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: SITE_URL, changeFrequency: 'daily', priority: 1 },
-    { url: absoluteUrl('/videos'), changeFrequency: 'weekly', priority: 0.7 },
-    { url: absoluteUrl('/playground'), changeFrequency: 'monthly', priority: 0.3 },
-  ];
+    {url: SITE_URL, changeFrequency: 'daily', priority: 1},
+    {url: absoluteUrl('/videos'), changeFrequency: 'weekly', priority: 0.7},
+    {url: absoluteUrl('/playground'), changeFrequency: 'monthly', priority: 0.3},
+  ]
 
   const postRoutes: MetadataRoute.Sitemap = posts
     .filter((p) => p.slug)
@@ -22,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: p._updatedAt ?? undefined,
         changeFrequency: 'weekly',
         priority: 0.8,
-      };
+      }
       // Video sitemap entries require a thumbnail, so only when the poster variant exists.
       if (p.video?.cloudinaryUrl && p.video.posterUrl) {
         entry.videos = [
@@ -32,10 +32,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             description: p.excerpt ?? p.title ?? 'Rendered video.',
             content_loc: p.video.cloudinaryUrl,
           },
-        ];
+        ]
       }
-      return entry;
-    });
+      return entry
+    })
 
-  return [...staticRoutes, ...postRoutes];
+  return [...staticRoutes, ...postRoutes]
 }

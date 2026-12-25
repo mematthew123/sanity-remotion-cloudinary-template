@@ -1,82 +1,82 @@
-'use client';
+'use client'
 
-import Image from 'next/image';
-import { useMemo, useState } from 'react';
-import type { PlaygroundVideo } from '@/lib/sanity.queries';
+import Image from 'next/image'
+import {useMemo, useState} from 'react'
+import type {PlaygroundVideo} from '@/lib/sanity.queries'
 
-type Format = 'mp4' | 'gif' | 'jpg';
+type Format = 'mp4' | 'gif' | 'jpg'
 
 // Cloudinary's video pipeline has fewer effects than its image pipeline, so presets list the formats they work in.
-const ALL: Format[] = ['mp4', 'gif', 'jpg'];
+const ALL: Format[] = ['mp4', 'gif', 'jpg']
 
-const PRESETS: { label: string; transform: string; formats: Format[] }[] = [
-  { label: 'Original', transform: '', formats: ALL },
-  { label: 'Grayscale', transform: 'e_grayscale', formats: ALL },
-  { label: 'Blur', transform: 'e_blur:800', formats: ALL },
-  { label: 'Square crop', transform: 'c_fill,w_600,h_600,g_center', formats: ALL },
-  { label: 'Sepia', transform: 'e_sepia', formats: ['jpg'] },
-  { label: 'Pixelate', transform: 'e_pixelate:12', formats: ['jpg'] },
-  { label: 'Poster frame', transform: 'so_70p', formats: ['jpg'] },
-  { label: 'Preview GIF', transform: 'w_540,du_3,fps_15,fl_lossy,e_loop', formats: ['gif'] },
-  { label: 'Boomerang', transform: 'e_boomerang,du_3', formats: ['mp4', 'gif'] },
-];
+const PRESETS: {label: string; transform: string; formats: Format[]}[] = [
+  {label: 'Original', transform: '', formats: ALL},
+  {label: 'Grayscale', transform: 'e_grayscale', formats: ALL},
+  {label: 'Blur', transform: 'e_blur:800', formats: ALL},
+  {label: 'Square crop', transform: 'c_fill,w_600,h_600,g_center', formats: ALL},
+  {label: 'Sepia', transform: 'e_sepia', formats: ['jpg']},
+  {label: 'Pixelate', transform: 'e_pixelate:12', formats: ['jpg']},
+  {label: 'Poster frame', transform: 'so_70p', formats: ['jpg']},
+  {label: 'Preview GIF', transform: 'w_540,du_3,fps_15,fl_lossy,e_loop', formats: ['gif']},
+  {label: 'Boomerang', transform: 'e_boomerang,du_3', formats: ['mp4', 'gif']},
+]
 
-const FORMATS: Format[] = ['mp4', 'gif', 'jpg'];
+const FORMATS: Format[] = ['mp4', 'gif', 'jpg']
 
 function disabledReason(formats: Format[]): string {
-  const animated = formats.includes('mp4') || formats.includes('gif');
+  const animated = formats.includes('mp4') || formats.includes('gif')
   if (formats.length === 1 && formats[0] === 'jpg') {
-    return 'Image-only effect — switch output to JPG';
+    return 'Image-only effect — switch output to JPG'
   }
   if (animated && !formats.includes('jpg')) {
-    return 'Animated-only effect — switch output to MP4 or GIF';
+    return 'Animated-only effect — switch output to MP4 or GIF'
   }
-  return `Only available for ${formats.join(', ').toUpperCase()} output`;
+  return `Only available for ${formats.join(', ').toUpperCase()} output`
 }
 
 interface Props {
-  cloudName: string;
-  videos: PlaygroundVideo[];
+  cloudName: string
+  videos: PlaygroundVideo[]
 }
 
-export default function TransformPlayground({ cloudName, videos }: Props) {
-  const [videoId, setVideoId] = useState(videos[0]?._id ?? '');
-  const [draft, setDraft] = useState('');
-  const [transform, setTransform] = useState('');
-  const [format, setFormat] = useState<Format>('mp4');
-  const [copied, setCopied] = useState(false);
+export default function TransformPlayground({cloudName, videos}: Props) {
+  const [videoId, setVideoId] = useState(videos[0]?._id ?? '')
+  const [draft, setDraft] = useState('')
+  const [transform, setTransform] = useState('')
+  const [format, setFormat] = useState<Format>('mp4')
+  const [copied, setCopied] = useState(false)
 
-  const video = videos.find((v) => v._id === videoId) ?? videos[0];
-  const publicId = video?.cloudinaryPublicId ?? '';
+  const video = videos.find((v) => v._id === videoId) ?? videos[0]
+  const publicId = video?.cloudinaryPublicId ?? ''
 
   const url = useMemo(() => {
     const segment = transform.trim()
       ? `${transform.trim()}/${publicId}.${format}`
-      : `${publicId}.${format}`;
-    return `https://res.cloudinary.com/${cloudName}/video/upload/${segment}`;
-  }, [cloudName, publicId, transform, format]);
+      : `${publicId}.${format}`
+    return `https://res.cloudinary.com/${cloudName}/video/upload/${segment}`
+  }, [cloudName, publicId, transform, format])
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
     } catch {
       /* clipboard unavailable — no-op */
     }
   }
 
   function applyPreset(p: (typeof PRESETS)[number]) {
-    setDraft(p.transform);
-    setTransform(p.transform);
+    setDraft(p.transform)
+    setTransform(p.transform)
   }
 
-  const unavailable = PRESETS.filter((p) => !p.formats.includes(format));
+  const unavailable = PRESETS.filter((p) => !p.formats.includes(format))
 
   return (
-    <div className='grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_360px]'>
-      <div className='min-w-0'>
-        <div className='relative h-[clamp(280px,55vh,600px)] w-full overflow-hidden rounded-xl bg-foreground/5 ring-1 ring-foreground/10'>
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="min-w-0">
+        <div className="relative h-[clamp(280px,55vh,600px)] w-full overflow-hidden rounded-xl bg-foreground/5 ring-1 ring-foreground/10">
           {format === 'mp4' ? (
             <video
               key={url}
@@ -86,45 +86,45 @@ export default function TransformPlayground({ cloudName, videos }: Props) {
               loop
               muted
               playsInline
-              className='absolute inset-0 h-full w-full object-contain'
+              className="absolute inset-0 h-full w-full object-contain"
             />
           ) : (
             <Image
               key={url}
               src={url}
-              alt='Transformed render'
+              alt="Transformed render"
               fill
               unoptimized
-              sizes='(max-width: 1024px) 100vw, 720px'
-              className='object-contain'
+              sizes="(max-width: 1024px) 100vw, 720px"
+              className="object-contain"
             />
           )}
         </div>
 
-        <div className='mt-4 flex min-w-0 items-stretch gap-2'>
-          <code className='min-w-0 flex-1 overflow-x-auto rounded-lg bg-foreground/5 px-3 py-2 font-mono text-xs whitespace-nowrap text-muted ring-1 ring-foreground/10'>
+        <div className="mt-4 flex min-w-0 items-stretch gap-2">
+          <code className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-foreground/5 px-3 py-2 font-mono text-xs whitespace-nowrap text-muted ring-1 ring-foreground/10">
             {url}
           </code>
           <button
-            type='button'
+            type="button"
             onClick={copy}
-            className='shrink-0 rounded-lg bg-foreground px-4 font-mono text-xs tracking-wide text-background uppercase transition-colors hover:bg-accent'
+            className="shrink-0 rounded-lg bg-foreground px-4 font-mono text-xs tracking-wide text-background uppercase transition-colors hover:bg-accent"
           >
             {copied ? 'Copied' : 'Copy'}
           </button>
         </div>
       </div>
 
-      <div className='flex flex-col gap-6'>
+      <div className="flex flex-col gap-6">
         {videos.length > 1 && (
-          <label className='flex flex-col gap-2'>
-            <span className='font-mono text-[0.7rem] tracking-[0.18em] text-muted uppercase'>
+          <label className="flex flex-col gap-2">
+            <span className="font-mono text-[0.7rem] tracking-[0.18em] text-muted uppercase">
               Source render
             </span>
             <select
               value={videoId}
               onChange={(e) => setVideoId(e.target.value)}
-              className='rounded-lg border border-foreground/15 bg-background px-3 py-2 text-sm'
+              className="rounded-lg border border-foreground/15 bg-background px-3 py-2 text-sm"
             >
               {videos.map((v) => (
                 <option key={v._id} value={v._id}>
@@ -135,15 +135,15 @@ export default function TransformPlayground({ cloudName, videos }: Props) {
           </label>
         )}
 
-        <div className='flex flex-col gap-2'>
-          <span className='font-mono text-[0.7rem] tracking-[0.18em] text-muted uppercase'>
+        <div className="flex flex-col gap-2">
+          <span className="font-mono text-[0.7rem] tracking-[0.18em] text-muted uppercase">
             Output format
           </span>
-          <div className='flex gap-2'>
+          <div className="flex gap-2">
             {FORMATS.map((f) => (
               <button
                 key={f}
-                type='button'
+                type="button"
                 onClick={() => setFormat(f)}
                 aria-pressed={format === f}
                 className={`rounded-full px-4 py-1.5 font-mono text-xs tracking-wide uppercase transition-colors ${
@@ -157,46 +157,45 @@ export default function TransformPlayground({ cloudName, videos }: Props) {
             ))}
           </div>
           {format !== 'jpg' && (
-            <p className='text-xs leading-relaxed text-muted/80'>
-              Video & GIF derivations are generated asynchronously — the first
-              load of a new transform may show the original until Cloudinary
-              finishes processing.
+            <p className="text-xs leading-relaxed text-muted/80">
+              Video & GIF derivations are generated asynchronously — the first load of a new
+              transform may show the original until Cloudinary finishes processing.
             </p>
           )}
         </div>
 
-        <label className='flex flex-col gap-2'>
-          <span className='font-mono text-[0.7rem] tracking-[0.18em] text-muted uppercase'>
+        <label className="flex flex-col gap-2">
+          <span className="font-mono text-[0.7rem] tracking-[0.18em] text-muted uppercase">
             Transformation
           </span>
           <input
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') setTransform(draft);
+              if (e.key === 'Enter') setTransform(draft)
             }}
             onBlur={() => setTransform(draft)}
             spellCheck={false}
-            placeholder='e_grayscale,w_600'
-            aria-describedby='transform-hint'
-            className='rounded-lg border border-foreground/15 bg-background px-3 py-2 font-mono text-sm'
+            placeholder="e_grayscale,w_600"
+            aria-describedby="transform-hint"
+            className="rounded-lg border border-foreground/15 bg-background px-3 py-2 font-mono text-sm"
           />
-          <span id='transform-hint' className='text-xs text-muted/80'>
+          <span id="transform-hint" className="text-xs text-muted/80">
             Press Enter to apply.
           </span>
         </label>
 
-        <div className='flex flex-col gap-2'>
-          <span className='font-mono text-[0.7rem] tracking-[0.18em] text-muted uppercase'>
+        <div className="flex flex-col gap-2">
+          <span className="font-mono text-[0.7rem] tracking-[0.18em] text-muted uppercase">
             Presets
           </span>
-          <div className='flex flex-wrap gap-2'>
+          <div className="flex flex-wrap gap-2">
             {PRESETS.map((p) => {
-              const enabled = p.formats.includes(format);
+              const enabled = p.formats.includes(format)
               return (
                 <button
                   key={p.label}
-                  type='button'
+                  type="button"
                   disabled={!enabled}
                   onClick={() => applyPreset(p)}
                   aria-pressed={enabled && transform === p.transform}
@@ -209,11 +208,11 @@ export default function TransformPlayground({ cloudName, videos }: Props) {
                 >
                   {p.label}
                 </button>
-              );
+              )
             })}
           </div>
           {unavailable.length > 0 && (
-            <p className='text-xs leading-relaxed text-muted/80'>
+            <p className="text-xs leading-relaxed text-muted/80">
               Not available for {format.toUpperCase()}:{' '}
               {unavailable.map((p) => `${p.label} (${disabledReason(p.formats)})`).join('; ')}.
             </p>
@@ -221,5 +220,5 @@ export default function TransformPlayground({ cloudName, videos }: Props) {
         </div>
       </div>
     </div>
-  );
+  )
 }

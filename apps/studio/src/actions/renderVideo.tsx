@@ -50,10 +50,7 @@ const POST_FIELDS_QUERY = `${NEWEST_POST}{
   videoCopy
 }`
 
-function makeRenderAction(
-  compositionId: CompositionId,
-  label: string,
-): DocumentActionComponent {
+function makeRenderAction(compositionId: CompositionId, label: string): DocumentActionComponent {
   function RenderAction(props: DocumentActionProps): DocumentActionDescription {
     const [isRendering, setIsRendering] = useState(false)
     const [confirmReplace, setConfirmReplace] = useState(false)
@@ -113,8 +110,7 @@ function makeRenderAction(
               : 'Video ready — see the Videos list',
           })
         } else {
-          const errorDescription =
-            typeof data.error === 'string' ? data.error : res.statusText
+          const errorDescription = typeof data.error === 'string' ? data.error : res.statusText
           toast.push({
             status: 'error',
             title: 'Render failed',
@@ -292,8 +288,7 @@ function RenderArticleNarratedAction(props: DocumentActionProps): DocumentAction
             : 'Narrated reading ready — see the Videos list',
         })
       } else {
-        const errorDescription =
-          typeof data.error === 'string' ? data.error : res.statusText
+        const errorDescription = typeof data.error === 'string' ? data.error : res.statusText
         toast.push({
           status: 'error',
           title: 'Render failed',
@@ -388,7 +383,11 @@ function GenerateVoiceoverAction(props: DocumentActionProps): DocumentActionDesc
         estimatedFreshCostUsd?: number
       }
       if (!res.ok) {
-        toast.push({status: 'error', title: 'Dry-run failed', description: data.error ?? res.statusText})
+        toast.push({
+          status: 'error',
+          title: 'Dry-run failed',
+          description: data.error ?? res.statusText,
+        })
         return
       }
       setDryRunInfo({

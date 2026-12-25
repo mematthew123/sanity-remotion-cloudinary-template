@@ -45,8 +45,24 @@ export const ArticlePromo: React.FC<ArticleVideoProps> = ({
       fitMonoLines(
         headline,
         hasImage
-          ? {maxWidth: CONTENT_W, maxHeight: 236, maxLines: 3, minSize: 44, maxSize: 88, tracking: TRACKING, wordSpacing: WORD_SPACING}
-          : {maxWidth: CONTENT_W, maxHeight: 470, maxLines: 5, minSize: 52, maxSize: 168, tracking: TRACKING, wordSpacing: WORD_SPACING},
+          ? {
+              maxWidth: CONTENT_W,
+              maxHeight: 236,
+              maxLines: 3,
+              minSize: 44,
+              maxSize: 88,
+              tracking: TRACKING,
+              wordSpacing: WORD_SPACING,
+            }
+          : {
+              maxWidth: CONTENT_W,
+              maxHeight: 470,
+              maxLines: 5,
+              minSize: 52,
+              maxSize: 168,
+              tracking: TRACKING,
+              wordSpacing: WORD_SPACING,
+            },
       ),
     [headline, hasImage],
   )
@@ -233,7 +249,10 @@ export const ArticlePromo: React.FC<ArticleVideoProps> = ({
       />
 
       {/* One dark panel is both the full-frame ident and the header bar */}
-      <div className="absolute inset-x-0 top-0 overflow-hidden bg-foreground" style={{height: curtainHeight}}>
+      <div
+        className="absolute inset-x-0 top-0 overflow-hidden bg-foreground"
+        style={{height: curtainHeight}}
+      >
         <Lockup
           fontSize={150}
           color={COLORS.background}

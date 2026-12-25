@@ -93,25 +93,25 @@ cp apps/studio/.env.example apps/studio/.env
 
 **`apps/web/.env.local`**
 
-| Var | What |
-| --- | --- |
-| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Sanity project id |
-| `NEXT_PUBLIC_SANITY_DATASET` | dataset (e.g. `production`) |
-| `SANITY_API_WRITE_TOKEN` | Editor+ token — the render route creates/updates `video` docs |
-| `VIDEO_RENDER_SECRET` | *Optional.* Server-side fallback bearer for CI/automation. The Studio's "Render" action does **not** use it — it authenticates with the editor's own Sanity session |
-| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Cloudinary credentials |
-| `NEXT_PUBLIC_SITE_URL` | public origin, e.g. `https://renderonce.dev` (falls back to `http://localhost:3000`) — drives OG tags, sitemap, RSS |
-| `BLOB_READ_WRITE_TOKEN` | *Optional locally.* Leave empty to render with headless Chromium on your machine (uploads straight to Cloudinary — no Vercel needed). Set it to use the Vercel Sandbox instead: auto-injected on Vercel, or `cd apps/web && vercel link && vercel env pull` for local dev. See [docs/vercel-sandbox.md](./docs/vercel-sandbox.md). |
+| Var                                                                      | What                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID`                                          | Sanity project id                                                                                                                                                                                                                                                                                                                  |
+| `NEXT_PUBLIC_SANITY_DATASET`                                             | dataset (e.g. `production`)                                                                                                                                                                                                                                                                                                        |
+| `SANITY_API_WRITE_TOKEN`                                                 | Editor+ token — the render route creates/updates `video` docs                                                                                                                                                                                                                                                                      |
+| `VIDEO_RENDER_SECRET`                                                    | _Optional._ Server-side fallback bearer for CI/automation. The Studio's "Render" action does **not** use it — it authenticates with the editor's own Sanity session                                                                                                                                                                |
+| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Cloudinary credentials                                                                                                                                                                                                                                                                                                             |
+| `NEXT_PUBLIC_SITE_URL`                                                   | public origin, e.g. `https://renderonce.dev` (falls back to `http://localhost:3000`) — drives OG tags, sitemap, RSS                                                                                                                                                                                                                |
+| `BLOB_READ_WRITE_TOKEN`                                                  | _Optional locally._ Leave empty to render with headless Chromium on your machine (uploads straight to Cloudinary — no Vercel needed). Set it to use the Vercel Sandbox instead: auto-injected on Vercel, or `cd apps/web && vercel link && vercel env pull` for local dev. See [docs/vercel-sandbox.md](./docs/vercel-sandbox.md). |
 
 > This is the minimum to render. The full env reference — Resend (newsletter), ElevenLabs (narration), visual editing, `LOCAL_RENDER` — is in [docs/configuration.md](./docs/configuration.md).
 
 **`apps/studio/.env`**
 
-| Var | What |
-| --- | --- |
-| `SANITY_STUDIO_PROJECT_ID` / `SANITY_STUDIO_DATASET` | same project/dataset as the web app |
-| `SANITY_STUDIO_RENDER_API_URL` | `http://localhost:3000/api/video/render` locally; `https://renderonce.dev/api/video/render` in production |
-| `SANITY_STUDIO_ENABLE_NARRATED` | optional; `true` enables the paid ElevenLabs-backed narrated composition (default off) |
+| Var                                                  | What                                                                                                      |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `SANITY_STUDIO_PROJECT_ID` / `SANITY_STUDIO_DATASET` | same project/dataset as the web app                                                                       |
+| `SANITY_STUDIO_RENDER_API_URL`                       | `http://localhost:3000/api/video/render` locally; `https://renderonce.dev/api/video/render` in production |
+| `SANITY_STUDIO_ENABLE_NARRATED`                      | optional; `true` enables the paid ElevenLabs-backed narrated composition (default off)                    |
 
 > **Two features lean on paid third-party plans** — Sanity Assist (Growth plan) and narrated video (ElevenLabs) — both degrade gracefully on free tiers. See [docs/configuration.md → Optional / paid features](./docs/configuration.md#optional--paid-features) and [docs/plans-and-costs.md](./docs/plans-and-costs.md) for the full cost picture.
 
@@ -138,10 +138,12 @@ Or run them individually: `pnpm dev:web` (http://localhost:3000) and
 - **Cloudinary in the Studio.** Each `video` document gains a **Preview** view (a player of the canonical render) and a **Variants** view (a gallery of the Cloudinary derivatives plus a live transform preview) — all from public delivery URLs, no secret in the Studio. See [docs/apps.md](./docs/apps.md).
 
   ![The Preview view on a video document — the finished render playing right in Sanity Studio](./docs/images/studio-preview.png)
+
 - **Sanity Assist + brand voice.** "Brand AI" field actions — rewrite text or generate video copy in an editable brand voice — backed by **Brand Voices** docs in the Studio. Needs a Growth plan (Agent Actions); seeding and customization in [docs/assist.md](./docs/assist.md).
 - **Cloudinary variants.** Each composition opts into a variant set (site MP4/poster/preview-GIF/social card, plus YouTube 1080p and podcast MP3 for the narrated composition) in `packages/video-core/src/registry.ts` — eager-generated at render time and stored on `video.variants[]`, never re-rendered. See [docs/architecture.md → variant system](./docs/architecture.md#the-cloudinary-variant-system).
 
   ![The Variants view on a video document in Sanity Studio — one render fanned out to Cloudinary derivations](./docs/images/studio-variants.png)
+
 - **Transform playground.** The site ships a `/playground` page — an interactive Cloudinary transform explorer that demonstrates the same variant system live, independent of any rendered video. Tweak transforms and watch the delivery URL change.
 - **Ask the template (Sanity Context, optional).** An `/ask` page answers questions about the template from a Sanity Context **Knowledge Base** built from these docs, plus a GROQ-mode endpoint over the live posts and rendered videos for real links and variant URLs. A fork can point the Knowledge Base at its own content instead. The Knowledge Base and endpoints are defined as code in `apps/blueprint`. Hidden until configured; Knowledge Bases are in beta. See [docs/sanity-context.md](./docs/sanity-context.md).
 

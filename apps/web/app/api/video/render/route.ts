@@ -70,8 +70,7 @@ function isStaleInFlight(doc: ExistingVideo): boolean {
 
 export async function POST(req: NextRequest) {
   const requestStartedAt = Date.now()
-  const useLocalRender =
-    !process.env.VERCEL && (process.env.LOCAL_RENDER === 'true' || !BLOB_TOKEN)
+  const useLocalRender = !process.env.VERCEL && (process.env.LOCAL_RENDER === 'true' || !BLOB_TOKEN)
 
   const authHeader = req.headers.get('authorization')
   if (!(await authorizeStudioRequest(authHeader, RENDER_SECRET))) {
@@ -252,19 +251,22 @@ export async function POST(req: NextRequest) {
     let lastEncodedFrames = 0
     const localCancel = makeCancelSignal()
     const deadline = new Promise<never>((_, reject) => {
-      deadlineTimer = setTimeout(() => {
-        localCancel.cancel()
-        reject(
-          new Error(
-            `Render exceeded soft timeout of ${SOFT_DEADLINE_MS / 1000}s ` +
-              `(lastStage=${lastStage}, renderedFrames=${lastRenderedFrames}, ` +
-              `encodedFrames=${lastEncodedFrames})`,
-          ),
-        )
-      }, SOFT_DEADLINE_MS - (Date.now() - requestStartedAt))
+      deadlineTimer = setTimeout(
+        () => {
+          localCancel.cancel()
+          reject(
+            new Error(
+              `Render exceeded soft timeout of ${SOFT_DEADLINE_MS / 1000}s ` +
+                `(lastStage=${lastStage}, renderedFrames=${lastRenderedFrames}, ` +
+                `encodedFrames=${lastEncodedFrames})`,
+            ),
+          )
+        },
+        SOFT_DEADLINE_MS - (Date.now() - requestStartedAt),
+      )
     })
     deadline.catch(() => undefined)
-    const beforeDeadline = <T,>(stage: string, work: Promise<T>): Promise<T> => {
+    const beforeDeadline = <T>(stage: string, work: Promise<T>): Promise<T> => {
       lastStage = stage
       return Promise.race([work, deadline])
     }
@@ -296,13 +298,12 @@ export async function POST(req: NextRequest) {
       }
 
       const prefix = stagingPrefix(projectId, dataset)
-      const sweep = sweepStaleStagedRenders(BLOB_TOKEN, prefix, Date.now() - STALE_AFTER_MS)
-        .catch((error) => console.warn('Failed to sweep stale render staging blobs:', error))
+      const sweep = sweepStaleStagedRenders(BLOB_TOKEN, prefix, Date.now() - STALE_AFTER_MS).catch(
+        (error) => console.warn('Failed to sweep stale render staging blobs:', error),
+      )
       after(() => sweep)
 
-      sandboxPromise = process.env.VERCEL
-        ? restoreSnapshot({vcpus: sandboxVcpus})
-        : createSandbox()
+      sandboxPromise = process.env.VERCEL ? restoreSnapshot({vcpus: sandboxVcpus}) : createSandbox()
       sandbox = await beforeDeadline('sandbox-setup', sandboxPromise)
 
       // Default sandbox timeout is 5 min; narrated renders take 5–7 min.
@@ -394,9 +395,10 @@ export async function POST(req: NextRequest) {
       ? withCloudinaryAnalytics(cloudName, uploadResult.secure_url)
       : uploadResult.secure_url
     const variants = cloudName
-      ? snapshotVariants(cloudName, uploadResult.public_id, meta).map(
-          (v) => ({...v, url: withCloudinaryAnalytics(cloudName, v.url)}),
-        )
+      ? snapshotVariants(cloudName, uploadResult.public_id, meta).map((v) => ({
+          ...v,
+          url: withCloudinaryAnalytics(cloudName, v.url),
+        }))
       : undefined
 
     await sanityClient

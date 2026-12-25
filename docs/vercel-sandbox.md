@@ -3,7 +3,7 @@
 The render route has **two backends**, picked at request time by `useLocalRender = !process.env.VERCEL && (LOCAL_RENDER === 'true' || !BLOB_READ_WRITE_TOKEN)` in `apps/web/app/api/video/render/route.ts`:
 
 - **Vercel Sandbox** (default, and the only path on a Vercel deployment) — an ephemeral Linux VM Vercel spins up on demand, via [`@remotion/vercel`](https://www.remotion.dev/docs/vercel/api). The route spawns a sandbox per render, runs the Remotion renderer inside it, stages the MP4 in **Vercel Blob**, and uploads it to **Cloudinary** (the canonical store). The Vercel function itself carries no Chromium / compositor binary. **This page documents that path.**
-- **Local fallback** — renders with headless Chromium *on your machine* (`@remotion/renderer`, `renderLocally()` in `helpers.ts`) and uploads straight to Cloudinary. No Sandbox, no Blob store. This is what lets you run the template with only Sanity + Cloudinary configured — see [§3 Local development](#3-local-development) and [plans-and-costs.md → Vercel](./plans-and-costs.md#vercel--only-for-the-hosted-deployment).
+- **Local fallback** — renders with headless Chromium _on your machine_ (`@remotion/renderer`, `renderLocally()` in `helpers.ts`) and uploads straight to Cloudinary. No Sandbox, no Blob store. This is what lets you run the template with only Sanity + Cloudinary configured — see [§3 Local development](#3-local-development) and [plans-and-costs.md → Vercel](./plans-and-costs.md#vercel--only-for-the-hosted-deployment).
 
 The Sandbox setup below is done once per Vercel project, then never touched again — bumps to compositions or to Remotion get picked up automatically by the next deploy. **Skip it entirely if you only render locally.**
 

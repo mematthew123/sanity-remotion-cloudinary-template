@@ -42,7 +42,14 @@ export const Lockup: React.FC<{
     className="absolute top-0 left-0 flex items-center font-mono font-extrabold whitespace-nowrap uppercase"
     style={{fontSize, lineHeight: 1, color, transform, transformOrigin: '0 0'}}
   >
-    <span style={{width: `${MARK_EM}em`, height: `${MARK_EM}em`, marginRight: `${GAP_EM}em`, backgroundColor: markColor}} />
+    <span
+      style={{
+        width: `${MARK_EM}em`,
+        height: `${MARK_EM}em`,
+        marginRight: `${GAP_EM}em`,
+        backgroundColor: markColor,
+      }}
+    />
     {BRAND}
   </div>
 )

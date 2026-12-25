@@ -15,9 +15,7 @@ export function useVoices(client: SanityClient): VoiceDoc[] {
     if (voicesCache) return
     if (!voicesPromise) {
       voicesPromise = client
-        .fetch<VoiceDoc[]>(
-          `*[_type == "brandVoice"] | order(name asc, _id asc){_id, name}`,
-        )
+        .fetch<VoiceDoc[]>(`*[_type == "brandVoice"] | order(name asc, _id asc){_id, name}`)
         .catch(() => [] as VoiceDoc[])
     }
     let cancelled = false

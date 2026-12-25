@@ -23,18 +23,18 @@ Next.js site
 
 The route renders synchronously (bounded by `maxDuration = 800`), so the Studio action reads `status: ready` + `cloudinaryUrl` straight from the response; the finished render previews in a "Preview" view tab on the `video` document, with a "Variants" tab for the Cloudinary derivations.
 
-**Two render backends.** By default rendering runs in a **Vercel Sandbox** (the only path on a Vercel deployment). When the route runs *outside* Vercel and has no `BLOB_READ_WRITE_TOKEN` — or you set `LOCAL_RENDER=true` — it falls back to **rendering with headless Chromium on the local machine** (`renderLocally()` in `app/api/video/render/helpers.ts`) and uploads the MP4 straight to Cloudinary, no Sandbox or Blob store needed. That fallback is what lets the template run with only Sanity + Cloudinary configured. See [vercel-sandbox.md](./vercel-sandbox.md) and [plans-and-costs.md → Vercel](./plans-and-costs.md#vercel--only-for-the-hosted-deployment).
+**Two render backends.** By default rendering runs in a **Vercel Sandbox** (the only path on a Vercel deployment). When the route runs _outside_ Vercel and has no `BLOB_READ_WRITE_TOKEN` — or you set `LOCAL_RENDER=true` — it falls back to **rendering with headless Chromium on the local machine** (`renderLocally()` in `app/api/video/render/helpers.ts`) and uploads the MP4 straight to Cloudinary, no Sandbox or Blob store needed. That fallback is what lets the template run with only Sanity + Cloudinary configured. See [vercel-sandbox.md](./vercel-sandbox.md) and [plans-and-costs.md → Vercel](./plans-and-costs.md#vercel--only-for-the-hosted-deployment).
 
 The **render route is the only server-side mutator.** Everything else (the Studio action, the site) either triggers it or reads what it produced. That keeps the Sanity write token on the server and out of any browser bundle.
 
 ## Packages
 
-| Path | Package | Role |
-| --- | --- | --- |
-| `apps/web` | `@template/web` | Next.js 16 site, `/api/video/render` (renders via a Vercel Sandbox or local headless Chromium), the Remotion site entry (`remotion/`) bundled for both paths |
-| `apps/studio` | `@template/studio` | Sanity Studio v5: schemas, the "Render" document action, the Preview + Variants views, Assist + brand voice |
-| `apps/blueprint` | `@template/blueprint` | Optional. Sanity Blueprint declaring the Sanity Context Knowledge Base and MCP endpoints behind `/ask` ([sanity-context.md](./sanity-context.md)) |
-| `packages/video-core` | `@template/video-core` | Remotion compositions, the registry, the Cloudinary variant catalog |
+| Path                  | Package                | Role                                                                                                                                                         |
+| --------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `apps/web`            | `@template/web`        | Next.js 16 site, `/api/video/render` (renders via a Vercel Sandbox or local headless Chromium), the Remotion site entry (`remotion/`) bundled for both paths |
+| `apps/studio`         | `@template/studio`     | Sanity Studio v5: schemas, the "Render" document action, the Preview + Variants views, Assist + brand voice                                                  |
+| `apps/blueprint`      | `@template/blueprint`  | Optional. Sanity Blueprint declaring the Sanity Context Knowledge Base and MCP endpoints behind `/ask` ([sanity-context.md](./sanity-context.md))            |
+| `packages/video-core` | `@template/video-core` | Remotion compositions, the registry, the Cloudinary variant catalog                                                                                          |
 
 ## The React-free registry boundary
 
@@ -70,7 +70,7 @@ A **soft deadline** at `(maxDuration - 80)` s (~720 s), measured from the start 
 
 ## The Cloudinary variant system
 
-A **variant** is a Cloudinary *derivation* of the one canonical MP4 — never a re-render. Defined in `video-core/src/registry.ts`:
+A **variant** is a Cloudinary _derivation_ of the one canonical MP4 — never a re-render. Defined in `video-core/src/registry.ts`:
 
 - `VARIANTS` — site (mp4 / poster jpg / preview gif / 1200×630 social-card jpg) + a long-form family for narrated videos (`youtube-1080p-mp4` upscale, `podcast-mp3`).
 - Each composition opts into a `variantIds[]` set: `article-promo` and `article-teaser` get the site base; `article-narrated` adds the long-form family.

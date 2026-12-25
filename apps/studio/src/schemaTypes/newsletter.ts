@@ -56,7 +56,7 @@ export const newsletterType = defineType({
       to: [{type: 'post'}],
       group: 'content',
       description:
-        'Optional. When set, the email\'s CTA button links to this post on the site. Omit to send a video-only blast.',
+        "Optional. When set, the email's CTA button links to this post on the site. Omit to send a video-only blast.",
     }),
     defineField({
       name: 'intro',
@@ -126,7 +126,8 @@ export const newsletterType = defineType({
       type: 'datetime',
       group: 'status',
       readOnly: true,
-      description: 'Test sends leave the status as Draft, so the newsletter can still go to the audience.',
+      description:
+        'Test sends leave the status as Draft, so the newsletter can still go to the audience.',
     }),
     defineField({
       name: 'sentAt',

@@ -44,7 +44,11 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
       }),
     [headline],
   )
-  const quoteSize = fitProseSize(quote, {maxWidth: CONTENT_W, maxLines: 4, sizes: [64, 56, 50, 44, 38]})
+  const quoteSize = fitProseSize(quote, {
+    maxWidth: CONTENT_W,
+    maxLines: 4,
+    sizes: [64, 56, 50, 44, 38],
+  })
 
   // open: 0 = full-frame ident, 1 = lifted clear; the curtain returns so the loop is seamless
   const closeStart = durationInFrames - f(T.curtainClose.before)
@@ -82,7 +86,8 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
     extrapolateRight: 'clamp',
     easing: EASE.out,
   })
-  const shakeDecay = sinceImpact >= 0 && sinceImpact < f(12) ? (1 - sinceImpact / f(12)) ** 2 * 13 : 0
+  const shakeDecay =
+    sinceImpact >= 0 && sinceImpact < f(12) ? (1 - sinceImpact / f(12)) ** 2 * 13 : 0
   const shakeX = shakeDecay * Math.sin(sinceImpact * 2.4)
   const shakeY = shakeDecay * Math.cos(sinceImpact * 3.1) * 0.6
 
@@ -96,7 +101,10 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
   return (
     <AbsoluteFill className="overflow-hidden bg-foreground font-mono">
       <AbsoluteFill className="opacity-[0.06]">
-        <div className="absolute inset-0" style={{transform: `translateX(${-((frame * 0.5) % 80)}px)`}}>
+        <div
+          className="absolute inset-0"
+          style={{transform: `translateX(${-((frame * 0.5) % 80)}px)`}}
+        >
           {Array.from({length: 22}).map((_, i) => (
             <div
               key={i}
@@ -193,7 +201,11 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
                 <span
                   key={i}
                   className="inline-block"
-                  style={{opacity: p, transform: `translateY(${(1 - p) * 16}px)`, marginRight: '0.26em'}}
+                  style={{
+                    opacity: p,
+                    transform: `translateY(${(1 - p) * 16}px)`,
+                    marginRight: '0.26em',
+                  }}
                 >
                   {word}
                 </span>
@@ -219,7 +231,10 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
               </div>
               <div
                 className="text-[48px] leading-none font-bold text-foreground"
-                style={{opacity: ctaLabel, transform: `translateX(${(1 - ctaLabel) * -30 + nudge}px)`}}
+                style={{
+                  opacity: ctaLabel,
+                  transform: `translateX(${(1 - ctaLabel) * -30 + nudge}px)`,
+                }}
               >
                 &rarr;
               </div>

@@ -22,9 +22,7 @@ function blockText(block: PtBlock): string {
 }
 
 /** One chunk per block; empty blocks are dropped so we don't pay ElevenLabs for silence. */
-export function chunkPortableTextForNarration(
-  body: unknown[] | null | undefined,
-): Chunk[] {
+export function chunkPortableTextForNarration(body: unknown[] | null | undefined): Chunk[] {
   if (!body || !Array.isArray(body)) return []
   return body
     .filter(isPtBlock)
@@ -41,9 +39,7 @@ export type NarrationScenes = {chapters: NarrationChapter[]; images: NarrationIm
 const HEADING_STYLES = new Set(['h1', 'h2', 'h3'])
 
 /** Indices stay in lockstep with the chunker; image URLs must be pre-resolved via GROQ (`asset->url`). */
-export function extractNarrationScenes(
-  body: unknown[] | null | undefined,
-): NarrationScenes {
+export function extractNarrationScenes(body: unknown[] | null | undefined): NarrationScenes {
   const chapters: NarrationChapter[] = []
   const images: NarrationImage[] = []
   if (!body || !Array.isArray(body)) return {chapters, images}

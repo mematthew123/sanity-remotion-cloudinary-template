@@ -1,20 +1,20 @@
-import { notFound } from 'next/navigation';
-import AskChat from '@/components/AskChat';
-import { isAskEnabled, MAX_QUESTION_CHARS } from '@/lib/askConfig';
-import { postImageUrl } from '@/lib/sanity.client';
-import { sanityFetch } from '@/lib/sanity.live';
-import { ALL_POSTS_QUERY } from '@/lib/sanity.queries';
+import {notFound} from 'next/navigation'
+import AskChat from '@/components/AskChat'
+import {isAskEnabled, MAX_QUESTION_CHARS} from '@/lib/askConfig'
+import {postImageUrl} from '@/lib/sanity.client'
+import {sanityFetch} from '@/lib/sanity.live'
+import {ALL_POSTS_QUERY} from '@/lib/sanity.queries'
 
 export const metadata = {
   title: 'Ask',
   description:
     'Ask about the template behind this site and the videos it has rendered, answered from Sanity Context.',
-};
+}
 
 export default async function AskPage() {
-  if (!isAskEnabled()) notFound();
+  if (!isAskEnabled()) notFound()
 
-  const { data } = await sanityFetch({ query: ALL_POSTS_QUERY });
+  const {data} = await sanityFetch({query: ALL_POSTS_QUERY})
   const posts = data.flatMap((post) =>
     post.slug?.current
       ? [
@@ -25,7 +25,7 @@ export default async function AskPage() {
           },
         ]
       : [],
-  );
+  )
 
-  return <AskChat posts={posts} maxQuestionChars={MAX_QUESTION_CHARS} />;
+  return <AskChat posts={posts} maxQuestionChars={MAX_QUESTION_CHARS} />
 }

@@ -1,13 +1,13 @@
-import Link from 'next/link';
-import { postImageUrl } from '@/lib/sanity.client';
-import { sanityFetch } from '@/lib/sanity.live';
-import { ALL_POSTS_QUERY } from '@/lib/sanity.queries';
-import VideoHoverPreview from '@/components/VideoHoverPreview';
+import Link from 'next/link'
+import {postImageUrl} from '@/lib/sanity.client'
+import {sanityFetch} from '@/lib/sanity.live'
+import {ALL_POSTS_QUERY} from '@/lib/sanity.queries'
+import VideoHoverPreview from '@/components/VideoHoverPreview'
 
-export const revalidate = 60;
+export const revalidate = 60
 
 export default async function HomePage() {
-  const { data: posts } = await sanityFetch({ query: ALL_POSTS_QUERY });
+  const {data: posts} = await sanityFetch({query: ALL_POSTS_QUERY})
 
   const cards = posts.map((post) => ({
     id: post._id,
@@ -26,40 +26,40 @@ export default async function HomePage() {
           timeZone: 'UTC',
         })
       : null,
-  }));
+  }))
 
   return (
-    <div className='mx-auto max-w-6xl px-6 py-20'>
-      <section className='mb-20 border-b border-foreground/10 pb-16'>
-        <span className='font-mono text-[0.7rem] tracking-[0.25em] text-accent uppercase'>
+    <div className="mx-auto max-w-6xl px-6 py-20">
+      <section className="mb-20 border-b border-foreground/10 pb-16">
+        <span className="font-mono text-[0.7rem] tracking-[0.25em] text-accent uppercase">
           Render once · publish everywhere
         </span>
-        <h1 className='mt-5 max-w-3xl font-serif text-5xl leading-[1.05] tracking-tight text-balance sm:text-6xl'>
+        <h1 className="mt-5 max-w-3xl font-serif text-5xl leading-[1.05] tracking-tight text-balance sm:text-6xl">
           Turn your writing into video, automatically.
         </h1>
-        <p className='mt-6 max-w-xl font-serif text-xl/relaxed text-muted italic'>
-          Sanity content becomes Remotion video, delivered through Cloudinary and
-          published here — all from a single click in the Studio.
+        <p className="mt-6 max-w-xl font-serif text-xl/relaxed text-muted italic">
+          Sanity content becomes Remotion video, delivered through Cloudinary and published here —
+          all from a single click in the Studio.
         </p>
         <Link
-          href='/videos'
-          className='group mt-9 inline-flex items-center gap-2 text-sm font-medium text-foreground'
+          href="/videos"
+          className="group mt-9 inline-flex items-center gap-2 text-sm font-medium text-foreground"
         >
-          <span className='border-b border-foreground/30 pb-0.5 transition-colors group-hover:border-foreground'>
+          <span className="border-b border-foreground/30 pb-0.5 transition-colors group-hover:border-foreground">
             Browse all videos
           </span>
-          <span className='transition-transform group-hover:translate-x-1'>→</span>
+          <span className="transition-transform group-hover:translate-x-1">→</span>
         </Link>
       </section>
 
-      <h2 className='mb-10 font-mono text-xs tracking-[0.2em] text-muted uppercase'>
+      <h2 className="mb-10 font-mono text-xs tracking-[0.2em] text-muted uppercase">
         Latest writing
       </h2>
 
       {cards.length === 0 ? (
-        <p className='text-muted'>Nothing here yet.</p>
+        <p className="text-muted">Nothing here yet.</p>
       ) : (
-        <ul className='flex flex-col'>
+        <ul className="flex flex-col">
           {cards.map((card, i) => {
             const inner = (
               <article
@@ -67,47 +67,41 @@ export default async function HomePage() {
                   i !== 0 ? 'border-t border-foreground/10' : ''
                 }`}
               >
-                <div className='flex flex-col justify-center'>
+                <div className="flex flex-col justify-center">
                   {card.dateLabel && (
-                    <div className='mb-3 font-mono text-xs tracking-wide text-muted uppercase'>
+                    <div className="mb-3 font-mono text-xs tracking-wide text-muted uppercase">
                       {card.authorName} · {card.dateLabel}
                     </div>
                   )}
-                  <h3 className='font-serif text-3xl/tight tracking-tight transition-colors group-hover:text-accent'>
+                  <h3 className="font-serif text-3xl/tight tracking-tight transition-colors group-hover:text-accent">
                     {card.title}
                   </h3>
                   {card.excerpt && (
-                    <p className='mt-3 max-w-prose leading-relaxed text-muted'>
-                      {card.excerpt}
-                    </p>
+                    <p className="mt-3 max-w-prose leading-relaxed text-muted">{card.excerpt}</p>
                   )}
-                  <span className='mt-5 inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-foreground/60 uppercase transition-colors group-hover:text-foreground'>
+                  <span className="mt-5 inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-foreground/60 uppercase transition-colors group-hover:text-foreground">
                     Read article
-                    <span className='transition-transform group-hover:translate-x-1'>
-                      →
-                    </span>
+                    <span className="transition-transform group-hover:translate-x-1">→</span>
                   </span>
                 </div>
                 {(card.imageUrl || card.previewVideoUrl) && (
-                  <div className='relative aspect-4/3 w-full overflow-hidden rounded-lg bg-muted/10 sm:order-last'>
+                  <div className="relative aspect-4/3 w-full overflow-hidden rounded-lg bg-muted/10 sm:order-last">
                     <VideoHoverPreview
                       imageUrl={card.imageUrl}
                       videoUrl={card.previewVideoUrl}
                       imageAlt={card.imageAlt}
-                      sizes='(max-width: 640px) 100vw, 320px'
+                      sizes="(max-width: 640px) 100vw, 320px"
                     />
                   </div>
                 )}
               </article>
-            );
+            )
             return (
-              <li key={card.id}>
-                {card.href ? <Link href={card.href}>{inner}</Link> : inner}
-              </li>
-            );
+              <li key={card.id}>{card.href ? <Link href={card.href}>{inner}</Link> : inner}</li>
+            )
           })}
         </ul>
       )}
     </div>
-  );
+  )
 }

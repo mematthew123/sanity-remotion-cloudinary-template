@@ -7,12 +7,16 @@ import {blueprintDir, docPaths, repoRoot} from '../docs.mjs'
 const KB_TITLE = 'Site knowledge'
 
 function sanity(args, {json = false} = {}) {
-  const out = execFileSync('pnpm', ['dlx', 'sanity@latest', 'context', ...args, ...(json ? ['--json'] : [])], {
-    cwd: blueprintDir,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'inherit'],
-    maxBuffer: 16 * 1024 * 1024,
-  })
+  const out = execFileSync(
+    'pnpm',
+    ['dlx', 'sanity@latest', 'context', ...args, ...(json ? ['--json'] : [])],
+    {
+      cwd: blueprintDir,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'inherit'],
+      maxBuffer: 16 * 1024 * 1024,
+    },
+  )
   if (!json) return out
   return JSON.parse(out.slice(out.search(/[[{]/)))
 }

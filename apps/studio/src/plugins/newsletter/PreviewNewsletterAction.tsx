@@ -11,8 +11,7 @@ export const PreviewNewsletterAction: DocumentActionComponent = (
   const userToken = useStudioUserToken()
 
   const baseId = (props.id || '').replace(/^drafts\./, '')
-  const apiUrl =
-    import.meta.env.SANITY_STUDIO_NEWSLETTER_API_URL || 'http://localhost:3000'
+  const apiUrl = import.meta.env.SANITY_STUDIO_NEWSLETTER_API_URL || 'http://localhost:3000'
   const previewUrl = `${apiUrl}/api/newsletter/preview?id=${encodeURIComponent(baseId)}`
 
   return {

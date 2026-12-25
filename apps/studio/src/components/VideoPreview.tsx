@@ -15,7 +15,6 @@ type VideoDoc = {
   errorMessage?: string
 }
 
-
 const previewStyle = {
   display: 'block',
   background: '#0b0b0b',
@@ -29,7 +28,10 @@ const previewStyle = {
 export const VideoPreview: UserViewComponent = ({document}) => {
   const doc = document.displayed as unknown as VideoDoc
 
-  const meta = useMemo(() => (doc.template ? findComposition(doc.template) : undefined), [doc.template])
+  const meta = useMemo(
+    () => (doc.template ? findComposition(doc.template) : undefined),
+    [doc.template],
+  )
   const width = doc.width ?? meta?.width ?? 1080
   const height = doc.height ?? meta?.height ?? 1080
   const isPortrait = height > width

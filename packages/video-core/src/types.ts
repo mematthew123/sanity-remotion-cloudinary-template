@@ -56,9 +56,7 @@ export const ArticleNarratedPropsSchema = z.object({
     .array(z.object({title: z.string(), chunkIndex: z.number().int().nonnegative()}))
     .optional(),
   /** `afterChunkIndex` -1 = opening. */
-  images: z
-    .array(z.object({url: z.string(), afterChunkIndex: z.number().int()}))
-    .optional(),
+  images: z.array(z.object({url: z.string(), afterChunkIndex: z.number().int()})).optional(),
 })
 
 export type ArticleNarratedProps = z.infer<typeof ArticleNarratedPropsSchema>

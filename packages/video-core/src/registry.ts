@@ -6,12 +6,7 @@ import {
   type ArticleNarratedProps,
   type ArticleVideoProps,
 } from './types'
-import {
-  NARRATED_TIMELINE,
-  PROMO_TIMELINE,
-  TEASER_TIMELINE,
-  posterSecondsOf,
-} from './timeline'
+import {NARRATED_TIMELINE, PROMO_TIMELINE, TEASER_TIMELINE, posterSecondsOf} from './timeline'
 
 // React-free metadata only: the Studio schema and server render route import this, so never import React here.
 
@@ -104,7 +99,6 @@ export const VARIANTS: Record<VariantId, VariantDef> = {
     transformation: 'f_mp3',
     eager: true,
   },
-
 }
 
 const SITE_BASE: readonly VariantId[] = [
@@ -184,7 +178,8 @@ export const COMPOSITIONS: ReadonlyArray<CompositionMeta> = [
   {
     id: 'article-narrated',
     label: 'Article Narrated',
-    description: '720p long-form reading of the post body, with TTS narration (Cloudinary upscales to 1080p for YouTube)',
+    description:
+      '720p long-form reading of the post body, with TTS narration (Cloudinary upscales to 1080p for YouTube)',
     sourceType: 'post',
     fps: 30,
     // 720p: Sandbox frames are CPU-bound and ~2.25x cheaper than 1080p, enough to finish inside `maxDuration`.
@@ -262,11 +257,9 @@ export const COMPOSITIONS: ReadonlyArray<CompositionMeta> = [
   },
 ]
 
-const COMPOSITIONS_BY_ID: Record<CompositionId, CompositionMeta> =
-  Object.fromEntries(COMPOSITIONS.map((c) => [c.id, c])) as Record<
-    CompositionId,
-    CompositionMeta
-  >
+const COMPOSITIONS_BY_ID: Record<CompositionId, CompositionMeta> = Object.fromEntries(
+  COMPOSITIONS.map((c) => [c.id, c]),
+) as Record<CompositionId, CompositionMeta>
 
 export function getComposition(id: CompositionId): CompositionMeta {
   const meta = COMPOSITIONS_BY_ID[id]

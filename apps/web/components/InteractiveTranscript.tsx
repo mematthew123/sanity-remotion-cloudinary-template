@@ -1,164 +1,164 @@
-'use client';
+'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useAudioPlayback } from './AudioPlayback';
-import type { TranscriptParagraph } from '@/lib/transcript';
+import {useEffect, useMemo, useRef, useState} from 'react'
+import {useAudioPlayback} from './AudioPlayback'
+import type {TranscriptParagraph} from '@/lib/transcript'
 
 interface Props {
-  paragraphs: TranscriptParagraph[];
+  paragraphs: TranscriptParagraph[]
 }
 
-type FlatWord = { start: number; pIndex: number; wIndex: number };
+type FlatWord = {start: number; pIndex: number; wIndex: number}
 
-const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '])
 
-export default function InteractiveTranscript({ paragraphs }: Props) {
-  const playback = useAudioPlayback();
-  const [open, setOpen] = useState(false);
+export default function InteractiveTranscript({paragraphs}: Props) {
+  const playback = useAudioPlayback()
+  const [open, setOpen] = useState(false)
   // `${p}:${w}` for the active word, `${p}` for paragraph fallback, or null.
-  const [activeKey, setActiveKey] = useState<string | null>(null);
-  const activeElRef = useRef<HTMLElement | null>(null);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const followRef = useRef(true);
+  const [activeKey, setActiveKey] = useState<string | null>(null)
+  const activeElRef = useRef<HTMLElement | null>(null)
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const followRef = useRef(true)
 
   const flat = useMemo<FlatWord[]>(() => {
-    const out: FlatWord[] = [];
+    const out: FlatWord[] = []
     for (const p of paragraphs) {
-      p.words.forEach((w, wIndex) => out.push({ start: w.start, pIndex: p.index, wIndex }));
+      p.words.forEach((w, wIndex) => out.push({start: w.start, pIndex: p.index, wIndex}))
     }
-    return out;
-  }, [paragraphs]);
-  const hasWords = flat.length > 0;
+    return out
+  }, [paragraphs])
+  const hasWords = flat.length > 0
 
   // rAF-driven, but only re-renders when the active word changes.
   useEffect(() => {
-    if (!open) return;
-    const audio = playback?.audioRef.current;
-    if (!audio) return;
+    if (!open) return
+    const audio = playback?.audioRef.current
+    if (!audio) return
 
-    let raf = 0;
-    let lastKey: string | null = null;
+    let raf = 0
+    let lastKey: string | null = null
     const apply = (key: string | null) => {
       if (key !== lastKey) {
-        lastKey = key;
-        setActiveKey(key);
+        lastKey = key
+        setActiveKey(key)
       }
-    };
+    }
 
     const compute = () => {
-      const t = audio.currentTime;
+      const t = audio.currentTime
       if (hasWords) {
         // Rightmost word with start <= t (holds last word during gaps).
-        let lo = 0;
-        let hi = flat.length - 1;
-        let idx = -1;
+        let lo = 0
+        let hi = flat.length - 1
+        let idx = -1
         while (lo <= hi) {
-          const mid = (lo + hi) >> 1;
+          const mid = (lo + hi) >> 1
           if (flat[mid].start <= t) {
-            idx = mid;
-            lo = mid + 1;
+            idx = mid
+            lo = mid + 1
           } else {
-            hi = mid - 1;
+            hi = mid - 1
           }
         }
-        apply(idx >= 0 ? `${flat[idx].pIndex}:${flat[idx].wIndex}` : null);
+        apply(idx >= 0 ? `${flat[idx].pIndex}:${flat[idx].wIndex}` : null)
       } else {
-        const p = paragraphs.find((para) => t >= para.start && t < para.end);
-        apply(p ? `${p.index}` : null);
+        const p = paragraphs.find((para) => t >= para.start && t < para.end)
+        apply(p ? `${p.index}` : null)
       }
-    };
+    }
 
     const tick = () => {
-      compute();
-      raf = requestAnimationFrame(tick);
-    };
+      compute()
+      raf = requestAnimationFrame(tick)
+    }
     const onPlay = () => {
-      followRef.current = true;
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(tick);
-    };
+      followRef.current = true
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(tick)
+    }
     const onStop = () => {
-      cancelAnimationFrame(raf);
-      compute();
-    };
+      cancelAnimationFrame(raf)
+      compute()
+    }
 
-    audio.addEventListener('play', onPlay);
-    audio.addEventListener('pause', onStop);
-    audio.addEventListener('seeked', onStop);
-    audio.addEventListener('ended', onStop);
+    audio.addEventListener('play', onPlay)
+    audio.addEventListener('pause', onStop)
+    audio.addEventListener('seeked', onStop)
+    audio.addEventListener('ended', onStop)
 
-    compute();
-    if (!audio.paused) raf = requestAnimationFrame(tick);
+    compute()
+    if (!audio.paused) raf = requestAnimationFrame(tick)
 
     return () => {
-      cancelAnimationFrame(raf);
-      audio.removeEventListener('play', onPlay);
-      audio.removeEventListener('pause', onStop);
-      audio.removeEventListener('seeked', onStop);
-      audio.removeEventListener('ended', onStop);
-    };
-  }, [open, playback, flat, hasWords, paragraphs]);
+      cancelAnimationFrame(raf)
+      audio.removeEventListener('play', onPlay)
+      audio.removeEventListener('pause', onStop)
+      audio.removeEventListener('seeked', onStop)
+      audio.removeEventListener('ended', onStop)
+    }
+  }, [open, playback, flat, hasWords, paragraphs])
 
   useEffect(() => {
-    const container = containerRef.current;
-    if (!open || !container) return;
+    const container = containerRef.current
+    if (!open || !container) return
     const disable = () => {
-      followRef.current = false;
-    };
+      followRef.current = false
+    }
     const onKeyDown = (e: KeyboardEvent) => {
-      if (SCROLL_KEYS.has(e.key)) disable();
-    };
+      if (SCROLL_KEYS.has(e.key)) disable()
+    }
     const onPointerDown = (e: PointerEvent) => {
-      if (e.target === container) disable();
-    };
-    container.addEventListener('wheel', disable, { passive: true });
-    container.addEventListener('touchmove', disable, { passive: true });
-    container.addEventListener('keydown', onKeyDown);
-    container.addEventListener('pointerdown', onPointerDown);
+      if (e.target === container) disable()
+    }
+    container.addEventListener('wheel', disable, {passive: true})
+    container.addEventListener('touchmove', disable, {passive: true})
+    container.addEventListener('keydown', onKeyDown)
+    container.addEventListener('pointerdown', onPointerDown)
     return () => {
-      container.removeEventListener('wheel', disable);
-      container.removeEventListener('touchmove', disable);
-      container.removeEventListener('keydown', onKeyDown);
-      container.removeEventListener('pointerdown', onPointerDown);
-    };
-  }, [open]);
+      container.removeEventListener('wheel', disable)
+      container.removeEventListener('touchmove', disable)
+      container.removeEventListener('keydown', onKeyDown)
+      container.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [open])
 
   useEffect(() => {
-    const container = containerRef.current;
-    const el = activeElRef.current;
-    if (!followRef.current || !container || !el) return;
-    const elRect = el.getBoundingClientRect();
-    const containerRect = container.getBoundingClientRect();
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const container = containerRef.current
+    const el = activeElRef.current
+    if (!followRef.current || !container || !el) return
+    const elRect = el.getBoundingClientRect()
+    const containerRect = container.getBoundingClientRect()
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     container.scrollBy({
       top: elRect.top - containerRect.top - (container.clientHeight - elRect.height) / 2,
       behavior: reduceMotion ? 'auto' : 'smooth',
-    });
-  }, [activeKey]);
+    })
+  }, [activeKey])
 
-  let activeP = -1;
-  let activeW = -1;
+  let activeP = -1
+  let activeW = -1
   if (activeKey) {
-    const [p, w] = activeKey.split(':');
-    activeP = Number(p);
-    activeW = w === undefined ? Number.POSITIVE_INFINITY : Number(w);
+    const [p, w] = activeKey.split(':')
+    activeP = Number(p)
+    activeW = w === undefined ? Number.POSITIVE_INFINITY : Number(w)
   }
 
-  if (paragraphs.length === 0) return null;
+  if (paragraphs.length === 0) return null
 
   return (
-    <section className='mb-10 overflow-hidden rounded-xl bg-background shadow-sm ring-1 ring-foreground/10'>
+    <section className="mb-10 overflow-hidden rounded-xl bg-background shadow-sm ring-1 ring-foreground/10">
       <button
-        type='button'
+        type="button"
         onClick={() => {
-          if (!open) followRef.current = true;
-          setOpen((v) => !v);
+          if (!open) followRef.current = true
+          setOpen((v) => !v)
         }}
         aria-expanded={open}
-        className='flex w-full items-center justify-between gap-3 px-5 py-3 font-mono text-xs tracking-[0.18em] uppercase transition-colors hover:bg-foreground/[0.02]'
+        className="flex w-full items-center justify-between gap-3 px-5 py-3 font-mono text-xs tracking-[0.18em] uppercase transition-colors hover:bg-foreground/[0.02]"
       >
-        <span className='text-accent'>▶ Read along</span>
-        <span className='flex items-center gap-2 text-muted'>
+        <span className="text-accent">▶ Read along</span>
+        <span className="flex items-center gap-2 text-muted">
           {open ? 'Tap any word to jump' : 'Show transcript'}
           <span aria-hidden className={`transition-transform ${open ? 'rotate-180' : ''}`}>
             ⌄
@@ -167,71 +167,70 @@ export default function InteractiveTranscript({ paragraphs }: Props) {
       </button>
 
       {open && (
-      <div
-        ref={containerRef}
-        className='max-h-[28rem] overflow-y-auto border-t border-foreground/10 px-5 py-5 font-serif text-lg/relaxed'
-      >
-        {paragraphs.map((p) => {
-          const paragraphActive = activeKey === `${p.index}`;
+        <div
+          ref={containerRef}
+          className="max-h-[28rem] overflow-y-auto border-t border-foreground/10 px-5 py-5 font-serif text-lg/relaxed"
+        >
+          {paragraphs.map((p) => {
+            const paragraphActive = activeKey === `${p.index}`
 
-          if (p.words.length === 0) {
+            if (p.words.length === 0) {
+              return (
+                <p key={p.index} className="mb-4 last:mb-0">
+                  <button
+                    type="button"
+                    onClick={() => playback?.seek(p.start)}
+                    ref={paragraphActive ? (el) => void (activeElRef.current = el) : undefined}
+                    className={`cursor-pointer rounded text-left transition-colors hover:text-foreground ${
+                      paragraphActive ? 'text-foreground' : 'text-muted'
+                    }`}
+                  >
+                    {p.text}
+                  </button>
+                </p>
+              )
+            }
+
             return (
-              <p key={p.index} className='mb-4 last:mb-0'>
-                <button
-                  type='button'
-                  onClick={() => playback?.seek(p.start)}
-                  ref={paragraphActive ? (el) => void (activeElRef.current = el) : undefined}
-                  className={`cursor-pointer rounded text-left transition-colors hover:text-foreground ${
-                    paragraphActive ? 'text-foreground' : 'text-muted'
-                  }`}
-                >
-                  {p.text}
-                </button>
+              <p
+                key={p.index}
+                tabIndex={0}
+                role="button"
+                aria-label={`Play from: ${p.text.slice(0, 60)}`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    playback?.seek(p.start)
+                  }
+                }}
+                className="mb-4 rounded last:mb-0 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+              >
+                {p.words.map((w, wi) => {
+                  const isActive = p.index === activeP && wi === activeW
+                  const isPlayed = p.index < activeP || (p.index === activeP && wi <= activeW)
+                  return (
+                    <span key={wi}>
+                      <span
+                        onClick={() => playback?.seek(w.start)}
+                        ref={isActive ? (el) => void (activeElRef.current = el) : undefined}
+                        className={`cursor-pointer rounded px-0.5 transition-colors duration-150 hover:bg-accent/10 ${
+                          isActive
+                            ? 'bg-accent/20 text-foreground'
+                            : isPlayed
+                              ? 'text-foreground'
+                              : 'text-muted'
+                        }`}
+                      >
+                        {w.text}
+                      </span>{' '}
+                    </span>
+                  )
+                })}
               </p>
-            );
-          }
-
-          return (
-            <p
-              key={p.index}
-              tabIndex={0}
-              role='button'
-              aria-label={`Play from: ${p.text.slice(0, 60)}`}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  playback?.seek(p.start);
-                }
-              }}
-              className='mb-4 rounded last:mb-0 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
-            >
-              {p.words.map((w, wi) => {
-                const isActive = p.index === activeP && wi === activeW;
-                const isPlayed =
-                  p.index < activeP || (p.index === activeP && wi <= activeW);
-                return (
-                  <span key={wi}>
-                    <span
-                      onClick={() => playback?.seek(w.start)}
-                      ref={isActive ? (el) => void (activeElRef.current = el) : undefined}
-                      className={`cursor-pointer rounded px-0.5 transition-colors duration-150 hover:bg-accent/10 ${
-                        isActive
-                          ? 'bg-accent/20 text-foreground'
-                          : isPlayed
-                            ? 'text-foreground'
-                            : 'text-muted'
-                      }`}
-                    >
-                      {w.text}
-                    </span>{' '}
-                  </span>
-                );
-              })}
-            </p>
-          );
-        })}
-      </div>
+            )
+          })}
+        </div>
       )}
     </section>
-  );
+  )
 }

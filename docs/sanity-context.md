@@ -10,11 +10,11 @@ It's an optional extra. Nothing in the render loop depends on it, and `/ask` (pl
 
 Everything is declared in [`apps/blueprint/sanity.blueprint.ts`](../apps/blueprint/sanity.blueprint.ts) and deployed with Sanity Blueprints to an **organization-scoped** stack:
 
-| Resource | Type | What it serves |
-| --- | --- | --- |
-| `site-knowledge` | Knowledge Base | A pre-built index of the template's Markdown docs (`README.md`, `SETUP.md`, `docs/*.md`): topics, reconciled facts, citations. |
-| `site-assistant` | MCP endpoint (Knowledge Base mode) | `site-knowledge`. Used for what/why/how answers: the pipeline, setup, costs, troubleshooting. |
-| `video-catalog` | MCP endpoint (GROQ mode) | The live dataset, filtered to `post`, `author`, and ready `video` docs. Used for which posts have renders, their formats, and `video.variants[].url`. |
+| Resource         | Type                               | What it serves                                                                                                                                        |
+| ---------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site-knowledge` | Knowledge Base                     | A pre-built index of the template's Markdown docs (`README.md`, `SETUP.md`, `docs/*.md`): topics, reconciled facts, citations.                        |
+| `site-assistant` | MCP endpoint (Knowledge Base mode) | `site-knowledge`. Used for what/why/how answers: the pipeline, setup, costs, troubleshooting.                                                         |
+| `video-catalog`  | MCP endpoint (GROQ mode)           | The live dataset, filtered to `post`, `author`, and ready `video` docs. Used for which posts have renders, their formats, and `video.variants[].url`. |
 
 The blueprint declares a single Knowledge Base because plans cap how many an organization can have (some allow only one; a second fails the deploy with `plan limit for knowledge bases is reached`).
 

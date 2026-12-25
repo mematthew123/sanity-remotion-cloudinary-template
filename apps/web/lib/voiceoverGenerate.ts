@@ -178,7 +178,14 @@ export async function generateVoiceoverForPost(
     _key: `${chunk.id}-${i}`,
     ...chunk,
     ...(chunk.words
-      ? {words: chunk.words.map((w, wi) => ({_key: `w${wi}`, text: w.text, start: w.start, end: w.end}))}
+      ? {
+          words: chunk.words.map((w, wi) => ({
+            _key: `w${wi}`,
+            text: w.text,
+            start: w.start,
+            end: w.end,
+          })),
+        }
       : {}),
   }))
 

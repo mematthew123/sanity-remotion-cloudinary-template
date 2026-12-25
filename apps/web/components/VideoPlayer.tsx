@@ -1,16 +1,15 @@
 'use client'
 
-import { useState } from 'react'
-import { CldVideoPlayer } from 'next-cloudinary'
+import {useState} from 'react'
+import {CldVideoPlayer} from 'next-cloudinary'
 import 'next-cloudinary/dist/cld-video-player.css'
-import { stegaClean } from 'next-sanity'
-import { findComposition } from '@template/video-core/registry'
-import type { PostVideo } from '@/lib/sanity.queries'
+import {stegaClean} from 'next-sanity'
+import {findComposition} from '@template/video-core/registry'
+import type {PostVideo} from '@/lib/sanity.queries'
 
 interface VideoPlayerProps {
   videos: PostVideo[]
 }
-
 
 function cloudNameFromUrl(url?: string | null): string | undefined {
   return url?.match(/res\.cloudinary\.com\/([^/]+)\//)?.[1]
@@ -21,7 +20,7 @@ function formatDuration(seconds: number): string {
   return total < 60 ? `${total}s` : `${Math.floor(total / 60)}m ${total % 60}s`
 }
 
-export default function VideoPlayer({ videos }: VideoPlayerProps) {
+export default function VideoPlayer({videos}: VideoPlayerProps) {
   const playable = videos.filter((v) => v.cloudinaryUrl)
 
   const [activeId, setActiveId] = useState<string>(playable[0]?._id ?? '')
@@ -43,12 +42,12 @@ export default function VideoPlayer({ videos }: VideoPlayerProps) {
   const useCldPlayer = Boolean(active.cloudinaryPublicId && cloudName)
 
   return (
-    <section className='w-full border-t border-foreground/10 py-12'>
-      <div className='mx-auto max-w-3xl px-4'>
-        <h2 className='mb-6 font-serif text-2xl tracking-tight'>Video</h2>
+    <section className="w-full border-t border-foreground/10 py-12">
+      <div className="mx-auto max-w-3xl px-4">
+        <h2 className="mb-6 font-serif text-2xl tracking-tight">Video</h2>
 
         {playable.length > 1 && (
-          <div className='mb-6 flex flex-wrap gap-2'>
+          <div className="mb-6 flex flex-wrap gap-2">
             {playable.map((video) => {
               const t = stegaClean(video.template)
               const m = t ? findComposition(t) : undefined
@@ -57,7 +56,7 @@ export default function VideoPlayer({ videos }: VideoPlayerProps) {
               return (
                 <button
                   key={video._id}
-                  type='button'
+                  type="button"
                   aria-pressed={isActive}
                   onClick={() => setActiveId(video._id)}
                   className={`rounded-full px-4 py-1.5 font-mono text-xs tracking-wide uppercase transition-colors ${
@@ -82,7 +81,7 @@ export default function VideoPlayer({ videos }: VideoPlayerProps) {
             <CldVideoPlayer
               key={active._id}
               src={active.cloudinaryPublicId!}
-              config={{ cloud: { cloudName } }}
+              config={{cloud: {cloudName}}}
               width={width}
               height={height}
               poster={active.posterUrl ?? undefined}
@@ -104,7 +103,7 @@ export default function VideoPlayer({ videos }: VideoPlayerProps) {
           )}
         </div>
 
-        <div className='mt-4 flex items-center gap-4 font-mono text-xs tracking-wide text-muted uppercase'>
+        <div className="mt-4 flex items-center gap-4 font-mono text-xs tracking-wide text-muted uppercase">
           <span>{label}</span>
           {active.duration ? <span>{formatDuration(active.duration)}</span> : null}
           {active.renderedAt && (

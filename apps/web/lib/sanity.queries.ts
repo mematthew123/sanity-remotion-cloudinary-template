@@ -1,4 +1,4 @@
-import { defineQuery } from 'next-sanity';
+import {defineQuery} from 'next-sanity'
 import type {
   ALL_POSTS_QUERY_RESULT,
   SINGLE_POST_QUERY_RESULT,
@@ -8,11 +8,11 @@ import type {
   PLAYGROUND_VIDEOS_QUERY_RESULT,
   NEWSLETTER_BY_EITHER_ID_QUERY_RESULT,
   WELCOME_EMAIL_QUERY_RESULT,
-} from '@/sanity.types';
+} from '@/sanity.types'
 
 const VIDEO_VARIANTS_PROJECTION = /* groq */ `
   variants[]{variantId, surface, format, url, width, height}
-`;
+`
 
 // `preview` prefers the square article-promo: 16:9 and 9:16 renders lose edge text under the 4:3 card's object-cover.
 export const ALL_POSTS_QUERY = defineQuery(/* groq */ `
@@ -29,7 +29,7 @@ export const ALL_POSTS_QUERY = defineQuery(/* groq */ `
       "posterUrl": variants[variantId == "site-poster-jpg"][0].url
     }
   }
-`);
+`)
 
 export const SINGLE_POST_QUERY = defineQuery(/* groq */ `
   *[_type == "post" && slug.current == $slug][0]{
@@ -62,7 +62,7 @@ export const SINGLE_POST_QUERY = defineQuery(/* groq */ `
       ${VIDEO_VARIANTS_PROJECTION}
     }
   }
-`);
+`)
 
 export const ALL_VIDEOS_QUERY = defineQuery(/* groq */ `
   *[_type == "video" && status == "ready" && defined(cloudinaryUrl)] | order(renderedAt desc){
@@ -81,15 +81,15 @@ export const ALL_VIDEOS_QUERY = defineQuery(/* groq */ `
     ${VIDEO_VARIANTS_PROJECTION},
     "post": post->{title, slug}
   }
-`);
+`)
 
 // View types derive from TypeGen output — change the query and re-run `pnpm typegen`; don't hand-edit.
-export type PostListItem = ALL_POSTS_QUERY_RESULT[number];
-export type SinglePost = NonNullable<SINGLE_POST_QUERY_RESULT>;
+export type PostListItem = ALL_POSTS_QUERY_RESULT[number]
+export type SinglePost = NonNullable<SINGLE_POST_QUERY_RESULT>
 
-export type PostVideo = SinglePost['videos'][number];
+export type PostVideo = SinglePost['videos'][number]
 
-export type VideoListItem = ALL_VIDEOS_QUERY_RESULT[number];
+export type VideoListItem = ALL_VIDEOS_QUERY_RESULT[number]
 
 export const PODCAST_FEED_QUERY = defineQuery(/* groq */ `
   *[_type == "video" && template == "article-narrated" && status == "ready" && count(variants[variantId == "podcast-mp3"]) > 0] | order(renderedAt desc){
@@ -100,8 +100,8 @@ export const PODCAST_FEED_QUERY = defineQuery(/* groq */ `
     "audioUrl": variants[variantId == "podcast-mp3"][0].url,
     "post": post->{title, excerpt, "slug": slug.current}
   }
-`);
-export type PodcastFeedItem = PODCAST_FEED_QUERY_RESULT[number];
+`)
+export type PodcastFeedItem = PODCAST_FEED_QUERY_RESULT[number]
 
 export const SITEMAP_QUERY = defineQuery(/* groq */ `
   *[_type == "post" && defined(slug.current)] | order(publishedAt desc){
@@ -116,14 +116,14 @@ export const SITEMAP_QUERY = defineQuery(/* groq */ `
       "posterUrl": variants[variantId == "site-poster-jpg"][0].url
     }
   }
-`);
-export type SitemapEntry = SITEMAP_QUERY_RESULT[number];
+`)
+export type SitemapEntry = SITEMAP_QUERY_RESULT[number]
 
 export const POST_CAPTIONS_QUERY = defineQuery(/* groq */ `
   *[_type == "post" && slug.current == $slug][0]{
     "chunks": voiceoverChunks[]{text, durationSeconds, words[]{text, start, end}}
   }
-`);
+`)
 
 export const PLAYGROUND_VIDEOS_QUERY = defineQuery(/* groq */ `
   *[_type == "video" && status == "ready" && defined(cloudinaryPublicId)] | order(renderedAt desc)[0...12]{
@@ -134,8 +134,8 @@ export const PLAYGROUND_VIDEOS_QUERY = defineQuery(/* groq */ `
     height,
     cloudinaryPublicId
   }
-`);
-export type PlaygroundVideo = PLAYGROUND_VIDEOS_QUERY_RESULT[number];
+`)
+export type PlaygroundVideo = PLAYGROUND_VIDEOS_QUERY_RESULT[number]
 
 const EMAIL_HERO_VIDEO_PROJECTION = /* groq */ `video->{
     _id,
@@ -144,7 +144,7 @@ const EMAIL_HERO_VIDEO_PROJECTION = /* groq */ `video->{
     status,
     "gifUrl": variants[variantId == "site-preview-gif"][0].url,
     "posterUrl": variants[variantId == "site-poster-jpg"][0].url
-  }`;
+  }`
 
 // The send route reads `_rev` for its draft→sending concurrency guard.
 const NEWSLETTER_PROJECTION = /* groq */ `{
@@ -169,18 +169,18 @@ const NEWSLETTER_PROJECTION = /* groq */ `{
     publishedAt,
     "authorName": author->name
   }
-}`;
+}`
 
 export const NEWSLETTER_BY_ID_QUERY = defineQuery(/* groq */ `
   *[_type == "newsletter" && _id == $id][0]${NEWSLETTER_PROJECTION}
-`);
+`)
 
 // Run under `perspective: 'raw'` so the storage _id (drafts.X or X) lets the ifRevisionID patch hit the right doc.
 export const NEWSLETTER_BY_EITHER_ID_QUERY = defineQuery(/* groq */ `
   *[_type == "newsletter" && _id in [$draftId, $baseId]] | order(_updatedAt desc)[0]${NEWSLETTER_PROJECTION}
-`);
+`)
 
-export type NewsletterForSend = NonNullable<NEWSLETTER_BY_EITHER_ID_QUERY_RESULT>;
+export type NewsletterForSend = NonNullable<NEWSLETTER_BY_EITHER_ID_QUERY_RESULT>
 
 export const WELCOME_EMAIL_QUERY = defineQuery(/* groq */ `
   *[_id == "welcomeEmail"][0]{
@@ -197,6 +197,6 @@ export const WELCOME_EMAIL_QUERY = defineQuery(/* groq */ `
       "slug": slug.current
     }
   }
-`);
+`)
 
-export type WelcomeEmail = NonNullable<WELCOME_EMAIL_QUERY_RESULT>;
+export type WelcomeEmail = NonNullable<WELCOME_EMAIL_QUERY_RESULT>

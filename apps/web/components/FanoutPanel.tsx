@@ -1,13 +1,10 @@
-import type { PostVideo } from '@/lib/sanity.queries';
-import { downloadUrl } from '@/lib/downloadUrl';
+import type {PostVideo} from '@/lib/sanity.queries'
+import {downloadUrl} from '@/lib/downloadUrl'
 
-type Variant = NonNullable<PostVideo['variants']>[number];
+type Variant = NonNullable<PostVideo['variants']>[number]
 
 // Labels mirror the registry's VariantDef labels.
-const PRESENTATION: Record<
-  string,
-  { label: string; blurb: string; download?: boolean }
-> = {
+const PRESENTATION: Record<string, {label: string; blurb: string; download?: boolean}> = {
   'site-mp4': {
     label: 'Site MP4',
     blurb: 'Adaptive codec & quality — players & feed hovers',
@@ -34,37 +31,37 @@ const PRESENTATION: Record<
     blurb: 'Audio-only extraction for podcast feeds',
     download: true,
   },
-};
-
-function specFor(v: Variant): string {
-  const fmt = (v.format ?? '').toUpperCase();
-  if (v.width && v.height) return `${fmt} · ${v.width}×${v.height}`;
-  if (v.format === 'mp3') return `${fmt} · audio`;
-  if (v.variantId === 'site-mp4') return `${fmt} · adaptive`;
-  return fmt;
 }
 
-export default function FanoutPanel({ video }: { video: PostVideo }) {
-  const variants = (video.variants ?? []).filter((v) => v.url);
-  if (variants.length < 2) return null;
+function specFor(v: Variant): string {
+  const fmt = (v.format ?? '').toUpperCase()
+  if (v.width && v.height) return `${fmt} · ${v.width}×${v.height}`
+  if (v.format === 'mp3') return `${fmt} · audio`
+  if (v.variantId === 'site-mp4') return `${fmt} · adaptive`
+  return fmt
+}
+
+export default function FanoutPanel({video}: {video: PostVideo}) {
+  const variants = (video.variants ?? []).filter((v) => v.url)
+  if (variants.length < 2) return null
 
   return (
-    <section className='mt-14 border-t border-foreground/10 pt-10'>
-      <span className='font-mono text-[0.7rem] tracking-[0.25em] text-accent uppercase'>
+    <section className="mt-14 border-t border-foreground/10 pt-10">
+      <span className="font-mono text-[0.7rem] tracking-[0.25em] text-accent uppercase">
         Render once · fan out
       </span>
-      <h2 className='mt-3 font-serif text-3xl tracking-tight'>
+      <h2 className="mt-3 font-serif text-3xl tracking-tight">
         One render, delivered {variants.length} ways
       </h2>
-      <p className='mt-3 max-w-xl leading-relaxed text-muted'>
-        Every format below is a Cloudinary derivation of the same canonical
-        render — no re-encoding the video, no second render job.
+      <p className="mt-3 max-w-xl leading-relaxed text-muted">
+        Every format below is a Cloudinary derivation of the same canonical render — no re-encoding
+        the video, no second render job.
       </p>
 
-      <ul className='mt-8 flex flex-col'>
+      <ul className="mt-8 flex flex-col">
         {variants.map((v, i) => {
-          const p = v.variantId ? PRESENTATION[v.variantId] : undefined;
-          const label = p?.label ?? v.variantId ?? 'Variant';
+          const p = v.variantId ? PRESENTATION[v.variantId] : undefined
+          const label = p?.label ?? v.variantId ?? 'Variant'
           return (
             <li
               key={v.variantId ?? i}
@@ -72,31 +69,27 @@ export default function FanoutPanel({ video }: { video: PostVideo }) {
                 i !== 0 ? 'border-t border-foreground/10' : ''
               }`}
             >
-              <span className='w-36 shrink-0 font-serif text-lg tracking-tight'>
-                {label}
-              </span>
-              <span className='min-w-0 flex-1 text-sm text-muted'>
-                {p?.blurb}
-              </span>
-              <span className='font-mono text-[0.7rem] tracking-[0.15em] text-muted/80 uppercase'>
+              <span className="w-36 shrink-0 font-serif text-lg tracking-tight">{label}</span>
+              <span className="min-w-0 flex-1 text-sm text-muted">{p?.blurb}</span>
+              <span className="font-mono text-[0.7rem] tracking-[0.15em] text-muted/80 uppercase">
                 {specFor(v)}
               </span>
               <a
                 href={p?.download ? downloadUrl(v.url!) : v.url!}
                 {...(p?.download
-                  ? { download: true }
-                  : { target: '_blank', rel: 'noopener noreferrer' })}
-                className='group inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-foreground/70 uppercase transition-colors hover:text-accent'
+                  ? {download: true}
+                  : {target: '_blank', rel: 'noopener noreferrer'})}
+                className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-foreground/70 uppercase transition-colors hover:text-accent"
               >
                 {p?.download ? 'Download' : 'Open'}
-                <span className='transition-transform group-hover:translate-x-0.5'>
+                <span className="transition-transform group-hover:translate-x-0.5">
                   {p?.download ? '↓' : '↗'}
                 </span>
               </a>
             </li>
-          );
+          )
         })}
       </ul>
     </section>
-  );
+  )
 }

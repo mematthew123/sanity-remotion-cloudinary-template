@@ -1,15 +1,11 @@
 import {getCldVideoUrl} from 'next-cloudinary'
 
-
 let cachedParam: string | null | undefined
 
 function analyticsParam(cloudName: string): string | null {
   if (cachedParam !== undefined) return cachedParam
   try {
-    const probe = getCldVideoUrl(
-      {src: 'analytics-probe', format: 'mp4'},
-      {cloud: {cloudName}},
-    )
+    const probe = getCldVideoUrl({src: 'analytics-probe', format: 'mp4'}, {cloud: {cloudName}})
     const value = new URL(probe).searchParams.get('_a')
     cachedParam = value ? `_a=${value}` : null
   } catch {

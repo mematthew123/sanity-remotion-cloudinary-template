@@ -118,7 +118,11 @@ export function fitMonoLines(
   const totalCells = cells(words.join(' '))
   for (let count = 1; count <= Math.min(maxLines, words.length); count++) {
     let lines: string[] | undefined
-    for (let width = Math.max(longestWord, totalCells / count); width <= totalCells + 1; width += 0.5) {
+    for (
+      let width = Math.max(longestWord, totalCells / count);
+      width <= totalCells + 1;
+      width += 0.5
+    ) {
       const attempt = wrap(width)
       if (attempt.length <= count) {
         lines = attempt
@@ -140,7 +144,11 @@ export function fitMonoLines(
     lines[rows - 1] = `${lines[rows - 1].replace(/[\s.,;:!?-]+$/, '')}…`
   }
   // A single unbreakable word can still overflow at minSize, so let it shrink further.
-  return {lines, fontSize: Math.floor(Math.min(minSize, maxWidth / (widest(lines) * advance))), lineHeight}
+  return {
+    lines,
+    fontSize: Math.floor(Math.min(minSize, maxWidth / (widest(lines) * advance))),
+    lineHeight,
+  }
 }
 
 /** An estimate from text length, so pair it with a `line-clamp` as the hard stop. */

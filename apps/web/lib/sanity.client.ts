@@ -1,5 +1,5 @@
-import { createClient } from 'next-sanity';
-import { createImageUrlBuilder, type SanityImageSource } from '@sanity/image-url';
+import {createClient} from 'next-sanity'
+import {createImageUrlBuilder, type SanityImageSource} from '@sanity/image-url'
 
 export const client = createClient({
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID!,
@@ -9,23 +9,22 @@ export const client = createClient({
   perspective: 'published',
   // Stega is only enabled per-fetch by `sanityFetch` in draft mode, so this is inert for published reads.
   stega: {
-    studioUrl:
-      process.env.NEXT_PUBLIC_SANITY_STUDIO_URL ?? 'http://localhost:3333',
+    studioUrl: process.env.NEXT_PUBLIC_SANITY_STUDIO_URL ?? 'http://localhost:3333',
   },
-});
+})
 
-const builder = createImageUrlBuilder(client);
+const builder = createImageUrlBuilder(client)
 
 export function urlFor(source: SanityImageSource) {
-  return builder.image(source);
+  return builder.image(source)
 }
 
 export function postImageUrl(
-  post: { mainImage?: SanityImageSource | null; preview?: { posterUrl?: string | null } | null },
+  post: {mainImage?: SanityImageSource | null; preview?: {posterUrl?: string | null} | null},
   width: number,
   height: number,
 ): string | null {
   return post.mainImage
     ? urlFor(post.mainImage).width(width).height(height).fit('crop').url()
-    : (post.preview?.posterUrl ?? null);
+    : (post.preview?.posterUrl ?? null)
 }

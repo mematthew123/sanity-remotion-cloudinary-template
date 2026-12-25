@@ -1,5 +1,13 @@
 import React from 'react'
-import {AbsoluteFill, Audio, Img, Sequence, interpolate, useCurrentFrame, useVideoConfig} from 'remotion'
+import {
+  AbsoluteFill,
+  Audio,
+  Img,
+  Sequence,
+  interpolate,
+  useCurrentFrame,
+  useVideoConfig,
+} from 'remotion'
 import {COLORS, type ArticleNarratedChunk, type ArticleNarratedProps} from '../types'
 import {NARRATED_TIMELINE as T} from '../timeline'
 import {EASE, atFps, blockReveal, mix, tween} from '../motion'
@@ -309,26 +317,26 @@ function OutroCard({brandName, title}: {brandName: string; title: string}) {
       className="flex flex-col items-center justify-center bg-[rgba(12,12,12,0.72)]"
       style={{opacity: scrim}}
     >
-        <span
-          className="mb-8 size-5"
-          style={{backgroundColor: COLORS.highlight, transform: `scale(${mark})`}}
-        />
-        <p
-          className="m-0 text-[64px] leading-[1.1] font-bold tracking-[-0.03em] text-white"
-          style={blockReveal(wordmark, 30)}
-        >
-          {brandName}
-        </p>
-        <div
-          className="mt-7 mb-6 h-[3px] w-28"
-          style={{backgroundColor: COLORS.highlight, transform: `scaleX(${rule})`}}
-        />
-        <p
-          className="m-0 line-clamp-1 max-w-[70%] text-center font-serif text-[30px] text-white/75 italic"
-          style={{opacity: signOff, transform: `translateY(${(1 - signOff) * 12}px)`}}
-        >
-          {title}
-        </p>
+      <span
+        className="mb-8 size-5"
+        style={{backgroundColor: COLORS.highlight, transform: `scale(${mark})`}}
+      />
+      <p
+        className="m-0 text-[64px] leading-[1.1] font-bold tracking-[-0.03em] text-white"
+        style={blockReveal(wordmark, 30)}
+      >
+        {brandName}
+      </p>
+      <div
+        className="mt-7 mb-6 h-[3px] w-28"
+        style={{backgroundColor: COLORS.highlight, transform: `scaleX(${rule})`}}
+      />
+      <p
+        className="m-0 line-clamp-1 max-w-[70%] text-center font-serif text-[30px] text-white/75 italic"
+        style={{opacity: signOff, transform: `translateY(${(1 - signOff) * 12}px)`}}
+      >
+        {title}
+      </p>
     </AbsoluteFill>
   )
 }

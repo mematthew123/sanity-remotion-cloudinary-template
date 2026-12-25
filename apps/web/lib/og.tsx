@@ -1,9 +1,9 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { SITE_URL } from '@/lib/siteUrl';
+import {readFile} from 'node:fs/promises'
+import {join} from 'node:path'
+import {SITE_URL} from '@/lib/siteUrl'
 
-export const OG_SIZE = { width: 1200, height: 630 } as const;
-export const OG_CONTENT_TYPE = 'image/png';
+export const OG_SIZE = {width: 1200, height: 630} as const
+export const OG_CONTENT_TYPE = 'image/png'
 
 // Mirrors globals.css + COLORS — swap these five to rebrand the card.
 const BRAND = {
@@ -12,30 +12,30 @@ const BRAND = {
   accent: '#3B5BDB',
   highlight: '#FFD43B',
   muted: '#6B7280',
-} as const;
+} as const
 
 export type ShareFont = {
-  name: string;
-  data: ArrayBuffer;
-  style?: 'normal' | 'italic';
-  weight?: 400 | 500 | 600 | 700 | 800;
-};
+  name: string
+  data: ArrayBuffer
+  style?: 'normal' | 'italic'
+  weight?: 400 | 500 | 600 | 700 | 800
+}
 
-const FONT_DIR = join(process.cwd(), 'assets/fonts');
+const FONT_DIR = join(process.cwd(), 'assets/fonts')
 
 async function loadFont(file: string): Promise<ArrayBuffer> {
-  return new Uint8Array(await readFile(join(FONT_DIR, file))).buffer;
+  return new Uint8Array(await readFile(join(FONT_DIR, file))).buffer
 }
 
 export async function loadBrandFonts(): Promise<ShareFont[]> {
   const [serif, mono] = await Promise.all([
     loadFont('InstrumentSerif-Italic.ttf'),
     loadFont('JetBrainsMono-Regular.ttf'),
-  ]);
+  ])
   return [
-    { name: 'Instrument Serif', data: serif, style: 'italic', weight: 400 },
-    { name: 'JetBrains Mono', data: mono, style: 'normal', weight: 700 },
-  ];
+    {name: 'Instrument Serif', data: serif, style: 'italic', weight: 400},
+    {name: 'JetBrains Mono', data: mono, style: 'normal', weight: 700},
+  ]
 }
 
 export function ShareCard({
@@ -43,11 +43,11 @@ export function ShareCard({
   title,
   brand = 'Template',
 }: {
-  kicker: string;
-  title: string;
-  brand?: string;
+  kicker: string
+  title: string
+  brand?: string
 }) {
-  const host = SITE_URL.replace(/^https?:\/\//, '');
+  const host = SITE_URL.replace(/^https?:\/\//, '')
   return (
     <div
       style={{
@@ -76,7 +76,7 @@ export function ShareCard({
         }}
       />
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+      <div style={{display: 'flex', alignItems: 'center', gap: 18}}>
         <div
           style={{
             width: 22,
@@ -97,7 +97,7 @@ export function ShareCard({
         </div>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+      <div style={{display: 'flex', flexDirection: 'column', gap: 28}}>
         <div
           style={{
             fontFamily: 'JetBrains Mono',
@@ -142,10 +142,8 @@ export function ShareCard({
         >
           {host}
         </div>
-        <div
-          style={{ display: 'flex', height: 8, width: 220, borderRadius: 4 }}
-        >
-          <div style={{ flex: 1, background: BRAND.accent, borderRadius: 4 }} />
+        <div style={{display: 'flex', height: 8, width: 220, borderRadius: 4}}>
+          <div style={{flex: 1, background: BRAND.accent, borderRadius: 4}} />
         </div>
       </div>
 
@@ -160,5 +158,5 @@ export function ShareCard({
         }}
       />
     </div>
-  );
+  )
 }

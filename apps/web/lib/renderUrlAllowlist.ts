@@ -15,7 +15,10 @@ const EXTRA_HOSTS = (process.env.RENDER_ALLOWED_MEDIA_HOSTS ?? '')
   .map((host) => host.trim().toLowerCase())
   .filter(Boolean)
 
-function isAllowedMediaUrl(value: string, {projectId, dataset, cloudName}: AllowlistConfig): boolean {
+function isAllowedMediaUrl(
+  value: string,
+  {projectId, dataset, cloudName}: AllowlistConfig,
+): boolean {
   let url: URL
   try {
     url = new URL(value)
