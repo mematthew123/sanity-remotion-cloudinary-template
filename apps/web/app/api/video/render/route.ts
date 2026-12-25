@@ -8,9 +8,7 @@ import {
 import {del as deleteBlob} from '@vercel/blob'
 import {createClient} from '@sanity/client'
 import {v2 as cloudinary} from 'cloudinary'
-// Import from /registry, not the barrel: the barrel re-exports Remotion
-// components that evaluate hooks at module load, which breaks server routes
-// ("Remotion requires React.createContext"). /registry is React-free metadata.
+// /registry only: the barrel evaluates Remotion hooks at module load and breaks server routes.
 import {findComposition, eagerTransformsFor, snapshotVariants} from '@template/video-core/registry'
 import {withCloudinaryAnalytics} from '@/lib/cloudinaryDelivery'
 import {createLimiter} from '@/lib/rateLimit'
@@ -33,15 +31,13 @@ import {
 } from './render-assets'
 import {restoreSnapshot} from './restore-snapshot'
 
-export const maxDuration = 800 // Vercel Pro ceiling. Narrated renders take ~5-7 min; promo/teaser <60s.
+export const maxDuration = 800 // Vercel Pro ceiling
 
 const SOFT_DEADLINE_MS = (maxDuration - 80) * 1000
 const STALE_AFTER_MS = (maxDuration + 60) * 1000
 
 const RENDER_SECRET = process.env.VIDEO_RENDER_SECRET
 
-// Vercel Blob staging token — auto-injected when a Blob store is connected.
-// Locally: `vercel link` + `vercel env pull`. See docs/vercel-sandbox.md.
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN
 
 cloudinary.config({
@@ -74,11 +70,6 @@ function isStaleInFlight(doc: ExistingVideo): boolean {
 
 export async function POST(req: NextRequest) {
   const requestStartedAt = Date.now()
-  // Local render fallback: when not deployed on Vercel and either LOCAL_RENDER
-  // is set or there's no Blob token, render with headless Chromium on this
-  // machine and upload straight to Cloudinary — no Vercel Sandbox / Blob store
-  // needed. This is what lets the template run with only Sanity + Cloudinary
-  // configured. The hosted/sandbox path still requires BLOB_READ_WRITE_TOKEN.
   const useLocalRender =
     !process.env.VERCEL && (process.env.LOCAL_RENDER === 'true' || !BLOB_TOKEN)
 
@@ -97,8 +88,6 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  // Lazy-init the Sanity client so an unconfigured dev server returns a clean
-  // error instead of crashing at module load.
   const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID
   const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET
   const token = process.env.SANITY_API_WRITE_TOKEN
@@ -136,20 +125,16 @@ export async function POST(req: NextRequest) {
   }
 
   let sanityDocId: string | null = null
-  // Sandbox / Blob handles, tracked for cleanup on success and error paths.
   let sandbox: Awaited<ReturnType<typeof createSandbox>> | null = null
   let sandboxPromise: ReturnType<typeof createSandbox> | null = null
   let stagedBlobPath: string | null = null
-  // Local-render temp file, tracked for cleanup on success and error paths.
   let localFilePath: string | null = null
   let localBundleDir: string | null = null
   let deadlineTimer: ReturnType<typeof setTimeout> | undefined
 
   try {
     const body = await req.json()
-    // Dimensions and timing come from the registry and the rendered file, never
-    // the request body: the composition defines its size, and duration can be
-    // data-driven (`calculateMetadata`), so only the output knows it.
+    // Dimensions and duration come from the registry and the rendered file, never the request body.
     const {compositionId, inputProps} = body
     const postId = canonicalPostId(body.postId)
     const replace = body.replace === true
@@ -225,8 +210,6 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Create the video doc (status: 'rendering'). It back-references its post;
-    // we never write a videos[] array onto the post.
     const sanityDoc = await sanityClient.create({
       _type: 'video',
       title: `${validatedProps.title} — ${meta.label}`,
@@ -261,8 +244,6 @@ export async function POST(req: NextRequest) {
 
     const filename = renderFilename(postId, compositionId)
 
-    // Narrated renders are CPU-bound, so give them 8 vCPU on the sandbox to
-    // render frames in parallel; promo/teaser stay on the default.
     const isLongForm = compositionId === 'article-narrated'
     const sandboxVcpus = isLongForm ? 8 : undefined
 
@@ -288,14 +269,9 @@ export async function POST(req: NextRequest) {
       return Promise.race([work, deadline])
     }
 
-    // Produce the canonical MP4, then expose it to Cloudinary as `uploadSource`:
-    // a local file path (local render) or a public Blob URL (sandbox render).
-    // cloudinary.uploader.upload() accepts either.
     let uploadSource: string
 
     if (useLocalRender) {
-      // Local fallback: render with headless Chromium on this machine. No
-      // Vercel Sandbox, no Blob staging.
       localBundleDir = join(tmpdir(), `remotion-bundle-${randomUUID()}`)
       localFilePath = join(tmpdir(), `${compositionId}-${randomUUID()}.mp4`)
       await beforeDeadline(
@@ -314,8 +290,7 @@ export async function POST(req: NextRequest) {
       )
       uploadSource = localFilePath
     } else {
-      // Unreachable — the guard above returns when the sandbox path lacks a
-      // Blob token — but it narrows BLOB_TOKEN to a string for the upload below.
+      // Unreachable (guarded above); narrows BLOB_TOKEN for the upload below.
       if (!BLOB_TOKEN) {
         throw new Error('BLOB_READ_WRITE_TOKEN required for the Vercel Sandbox render path')
       }
@@ -325,16 +300,12 @@ export async function POST(req: NextRequest) {
         .catch((error) => console.warn('Failed to sweep stale render staging blobs:', error))
       after(() => sweep)
 
-      // Spin up a Vercel Sandbox. On Vercel resume from the build-time snapshot
-      // (fast, includes the bundle); locally create a fresh one and add the
-      // bundle per request.
       sandboxPromise = process.env.VERCEL
         ? restoreSnapshot({vcpus: sandboxVcpus})
         : createSandbox()
       sandbox = await beforeDeadline('sandbox-setup', sandboxPromise)
 
-      // Default sandbox timeout is 5 min; narrated renders take 5–7 min of
-      // work, so extend it (bounded by the route's maxDuration).
+      // Default sandbox timeout is 5 min; narrated renders take 5–7 min.
       if (isLongForm) {
         await beforeDeadline('sandbox-setup', sandbox.extendTimeout(25 * 60 * 1000))
       }
@@ -348,15 +319,13 @@ export async function POST(req: NextRequest) {
         )
       }
 
-      // Render inside the sandbox (output written to a path in the VM).
       lastStage = 'render'
       const renderPromise = renderMediaOnVercel({
         sandbox,
         compositionId,
         inputProps: validatedProps,
         codec: 'h264',
-        // Match concurrency to vCPU count; the default auto-detect often
-        // resolves to 1 in the sandbox and serializes frames.
+        // Sandbox auto-detect often resolves to 1 and serializes frames.
         ...(sandboxVcpus ? {concurrency: sandboxVcpus} : {}),
         onProgress: (progress) => {
           lastStage = progress.stage
@@ -369,8 +338,6 @@ export async function POST(req: NextRequest) {
 
       const {sandboxFilePath, contentType} = await Promise.race([renderPromise, deadline])
 
-      // Stage the MP4 on Vercel Blob with a public URL so Cloudinary can fetch
-      // it directly.
       stagedBlobPath = stagedRenderPath(prefix)
       const {url: stagedBlobUrl} = await beforeDeadline(
         'blob-staging',
@@ -386,12 +353,9 @@ export async function POST(req: NextRequest) {
       uploadSource = stagedBlobUrl
     }
 
-    // Upload to Cloudinary directly from the file path / Blob URL — no buffering.
     await sanityClient.patch(sanityDocId).set({status: 'uploading'}).commit()
 
-    // Long-form eagers (youtube-1080p-mp4, podcast-mp3) take minutes; running
-    // them sync would blow past `maxDuration`. Async eagers return immediately
-    // and the deterministic variant URLs resolve lazily on first request.
+    // Long-form eagers take minutes, so run them async to stay inside maxDuration.
     const uploadResult = (await beforeDeadline(
       'cloudinary-upload',
       cloudinary.uploader.upload(uploadSource, {
@@ -405,16 +369,12 @@ export async function POST(req: NextRequest) {
       }),
     )) as {public_id: string; secure_url: string; duration?: number}
 
-    // Cloudinary probes the uploaded MP4, so this is the real length — including
-    // narrated readings, whose duration `calculateMetadata` computes at render
-    // time. The registry seed is only a fallback if the probe is missing.
+    // Cloudinary's probed duration is authoritative (narrated length is computed at render time).
     const durationSeconds =
       typeof uploadResult.duration === 'number' && uploadResult.duration > 0
         ? uploadResult.duration
         : meta.defaultDurationFrames / meta.fps
 
-    // Canonical MP4 is in Cloudinary now; drop the staging copy (best-effort) —
-    // the local temp file or the Blob staging object, whichever produced it.
     try {
       if (localFilePath) {
         await unlink(localFilePath)
@@ -427,13 +387,9 @@ export async function POST(req: NextRequest) {
       console.warn('Failed to delete render staging file:', cleanupError)
     }
 
-    // Snapshot every variant URL onto the doc. cloudName is required for the
-    // upload above, but guard anyway and skip variants if absent.
     const cloudName = process.env.CLOUDINARY_CLOUD_NAME
 
-    // Stamp the Cloudinary SDK analytics signature onto every delivery URL we
-    // persist, so Cloudinary attributes delivery to this integration (a
-    // Partner-Built requirement). Transforms still come from VARIANTS.
+    // The analytics signature on persisted delivery URLs is a Cloudinary Partner-Built requirement.
     const cloudinaryUrl = cloudName
       ? withCloudinaryAnalytics(cloudName, uploadResult.secure_url)
       : uploadResult.secure_url
@@ -443,7 +399,6 @@ export async function POST(req: NextRequest) {
         )
       : undefined
 
-    // Cloudinary videos are immediately available — no webhook.
     await sanityClient
       .patch(sanityDocId)
       .set({
@@ -485,7 +440,6 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error('Render error:', error)
 
-    // Mark the doc failed if it was created.
     if (sanityDocId) {
       try {
         await sanityClient
@@ -496,11 +450,10 @@ export async function POST(req: NextRequest) {
           })
           .commit()
       } catch {
-        // ignore patch errors during error handling
+        // ignore
       }
     }
 
-    // Clean up an orphaned staging file if a step after render threw.
     if (localFilePath) {
       try {
         await unlink(localFilePath)

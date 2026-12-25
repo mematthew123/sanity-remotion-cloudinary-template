@@ -4,10 +4,6 @@ import {EyeOpenIcon} from '@sanity/icons'
 import {useStudioUserToken} from '../../lib/useStudioClient'
 import {EmailPreviewIframe} from './EmailPreviewIframe'
 
-// Modal iframe that loads the server-rendered welcome-email preview. Mirrors
-// PreviewNewsletterAction, but the welcomeEmail is a singleton so there's no id
-// to pass — the route reads the fixed "welcomeEmail" doc under the `drafts`
-// perspective. Auth is the editor's Sanity token (see EmailPreviewIframe).
 export const PreviewWelcomeEmailAction: DocumentActionComponent = (
   props: DocumentActionProps,
 ): DocumentActionDescription => {

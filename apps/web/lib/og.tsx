@@ -2,12 +2,6 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { SITE_URL } from '@/lib/siteUrl';
 
-/**
- * Shared building blocks for on-brand share images (`next/og` / Satori), so
- * every `opengraph-image` / `twitter-image` route renders the same 1200×630
- * card with a palette in sync with globals.css / COLORS in @template/video-core.
- */
-
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 export const OG_CONTENT_TYPE = 'image/png';
 
@@ -33,7 +27,6 @@ async function loadFont(file: string): Promise<ArrayBuffer> {
   return new Uint8Array(await readFile(join(FONT_DIR, file))).buffer;
 }
 
-/** Load the card's two typefaces from assets/fonts for ImageResponse `fonts`. */
 export async function loadBrandFonts(): Promise<ShareFont[]> {
   const [serif, mono] = await Promise.all([
     loadFont('InstrumentSerif-Italic.ttf'),
@@ -45,10 +38,6 @@ export async function loadBrandFonts(): Promise<ShareFont[]> {
   ];
 }
 
-/**
- * The on-brand share card: `kicker` is the mono eyebrow, `title` the serif
- * headline. Used by the default OG image and reusable for per-page cards.
- */
 export function ShareCard({
   kicker,
   title,
@@ -74,7 +63,6 @@ export function ShareCard({
         fontFamily: 'JetBrains Mono',
       }}
     >
-      {/* Top-right highlight bloom. */}
       <div
         style={{
           position: 'absolute',
@@ -88,7 +76,6 @@ export function ShareCard({
         }}
       />
 
-      {/* Brand lockup — accent dot + name. */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
         <div
           style={{
@@ -110,7 +97,6 @@ export function ShareCard({
         </div>
       </div>
 
-      {/* Headline block. */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
         <div
           style={{
@@ -138,7 +124,6 @@ export function ShareCard({
         </div>
       </div>
 
-      {/* Footer row: domain + thin accent rule. */}
       <div
         style={{
           display: 'flex',
@@ -164,7 +149,6 @@ export function ShareCard({
         </div>
       </div>
 
-      {/* Full-bleed accent bar at the bottom edge. */}
       <div
         style={{
           position: 'absolute',

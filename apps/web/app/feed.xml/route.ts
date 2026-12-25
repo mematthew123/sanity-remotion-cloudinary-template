@@ -3,10 +3,6 @@ import { PODCAST_FEED_QUERY } from '@/lib/sanity.queries';
 import { SITE_URL, absoluteUrl } from '@/lib/siteUrl';
 import { FEED_CATEGORY, FEED_DESCRIPTION, FEED_TITLE } from '@/lib/podcast';
 
-// RSS 2.0 + iTunes podcast feed over the `podcast-mp3` fan-out variant. Turns
-// the audio derivation of every narrated render into a real, subscribable
-// channel — the "podcast" surface as an actual endpoint, not a download button.
-
 export const revalidate = 300;
 
 const OWNER_NAME = process.env.RESEND_FROM_NAME ?? FEED_TITLE;

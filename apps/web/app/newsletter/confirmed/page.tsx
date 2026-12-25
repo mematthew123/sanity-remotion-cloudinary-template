@@ -1,8 +1,6 @@
 import Link from 'next/link';
 import type {Metadata} from 'next';
 
-// Landing page the confirm route redirects to. Reads ?status to show the right
-// copy for each double-opt-in outcome. Static, no data fetch.
 export const metadata: Metadata = {
   title: 'Subscription',
   robots: {index: false},

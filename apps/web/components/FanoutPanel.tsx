@@ -1,17 +1,9 @@
 import type { PostVideo } from '@/lib/sanity.queries';
 import { downloadUrl } from '@/lib/downloadUrl';
 
-// "One render, delivered N ways" — the explicit fan-out showcase. Reads a
-// video's Cloudinary `variants[]` (derivations of the single canonical MP4, not
-// re-renders) and lists each one as a real, openable deliverable. This is the
-// most direct on-site demonstration of the render-once → fan-out pipeline.
-//
-// Server component: pure presentation over already-resolved variant URLs.
-
 type Variant = NonNullable<PostVideo['variants']>[number];
 
-// Per-variant copy + behaviour. Labels intentionally mirror the registry's
-// VariantDef labels; the blurb explains what each derivation is *for*.
+// Labels mirror the registry's VariantDef labels.
 const PRESENTATION: Record<
   string,
   { label: string; blurb: string; download?: boolean }

@@ -7,10 +7,7 @@ import {ConfirmEmailTemplate} from '@/components/emails/ConfirmEmailTemplate';
 import {createSubscribeToken, SUBSCRIBE_TOKEN_SECRET} from '@/lib/subscribeToken';
 import {createLimiter} from '@/lib/rateLimit';
 
-// Public, visitor-facing endpoint — NO bearer secret (unlike the editor-only
-// send/preview routes). It never adds anyone to the audience directly; it only
-// emails a signed confirm link (double opt-in). The contact is created later,
-// in the confirm route, so an unconfirmed/forged address never enters Resend.
+// Public double opt-in: only emails a signed confirm link; the contact is created in the confirm route.
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL;
@@ -32,8 +29,7 @@ export async function POST(req: NextRequest) {
 
   const body = (await req.json().catch(() => ({}))) as {email?: string; company?: string};
 
-  // Honeypot: the hidden `company` field is invisible to humans. If it's filled,
-  // it's a bot — return a fake success so it doesn't retry.
+  // Honeypot: a filled hidden `company` field means a bot; fake success so it doesn't retry.
   if (body.company) return NextResponse.json({ok: true});
 
   const email = (body.email ?? '').trim().toLowerCase();
@@ -41,13 +37,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({error: 'Enter a valid email address.'}, {status: 400});
   }
 
-  // Always answer ok past validation so the form never reveals whether an
-  // address is already pending or subscribed (no enumeration).
+  // Always ok past validation so the form never reveals whether an address is pending or subscribed.
   const signupLimit = await limitSignup(email);
   if (signupLimit.limited) return NextResponse.json({ok: true});
 
   const welcome = await client.fetch(WELCOME_EMAIL_QUERY);
-  // Feature off or singleton unconfigured → accept the request, send nothing.
   if (!welcome || welcome.enabled === false) {
     await signupLimit.refund();
     return NextResponse.json({ok: true, skipped: true});
@@ -56,8 +50,7 @@ export async function POST(req: NextRequest) {
   const confirmSubject = welcome.confirmationSubject ?? 'Confirm your subscription';
   const token = createSubscribeToken(email, SUBSCRIBE_TOKEN_SECRET);
   const confirmUrl = `${SITE_URL}/api/newsletter/confirm?token=${encodeURIComponent(token)}`;
-  // Build the element outside the try: @react-email/render throws synchronously
-  // on bad props, but the lint rule flags JSX authored inside try/catch.
+  // Built outside the try because the lint rule flags JSX inside try/catch.
   const confirmEmail = (
     <ConfirmEmailTemplate
       confirmUrl={confirmUrl}

@@ -1,10 +1,4 @@
-// Structured, absolute-timed transcript for the interactive "read along" panel.
-//
-// Same source + same cumulative clock as the captions.vtt builder, but shaped
-// for the UI: paragraphs with per-word absolute start/end (seconds on the audio
-// timeline) so the player can highlight the current word and seek to any word.
-// Words are present only once ElevenLabs forced alignment has run; otherwise a
-// paragraph still renders and is click-to-seekable at the paragraph level.
+// Same cumulative clock as captions.ts, but word times are absolute seconds on the audio timeline.
 
 import type { CaptionChunk } from './captions';
 
@@ -14,7 +8,6 @@ export type TranscriptParagraph = {
   start: number;
   end: number;
   text: string;
-  /** Empty when the chunk hasn't been word-aligned yet. */
   words: TranscriptWord[];
 };
 
@@ -41,7 +34,6 @@ export function buildTranscript(chunks: CaptionChunk[]): TranscriptParagraph[] {
           typeof w.start === 'number' &&
           typeof w.end === 'number',
       )
-      // Offset clip-relative word times onto the absolute audio timeline.
       .map((w) => ({ text: w.text.trim(), start: start + w.start, end: start + w.end }));
 
     paragraphs.push({ index: paragraphs.length, start, end, text, words });

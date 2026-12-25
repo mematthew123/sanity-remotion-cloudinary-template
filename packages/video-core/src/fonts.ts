@@ -10,8 +10,7 @@ const {fontFamily: serifFamily} = loadInstrumentSerif('italic', {
   weights: ['400'],
 })
 
-// 700 is used by the narrated composition's titles — without it the browser
-// synthesises a smeared faux-bold from the regular weight.
+// 700 for the narrated titles; without it the browser synthesises a smeared faux-bold.
 const {fontFamily: bodyFamily} = loadInter('normal', {
   weights: ['400', '700'],
 })

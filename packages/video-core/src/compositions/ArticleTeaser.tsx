@@ -4,17 +4,9 @@ import {COLORS, type ArticleVideoProps} from '../types'
 import {TEASER_TIMELINE as T} from '../timeline'
 import {EASE, MaskedLine, atFps, fitMonoLines, fitProseSize, mix, tween} from '../motion'
 import {Lockup, lockupTransform} from './brand'
-// Side-effect import: runs loadFont() so the families behind the Tailwind
-// `font-mono` / `font-serif` / `font-sans` utilities are available at render.
 import '../fonts'
 
-// Vertical teaser (1080×1920) for stories / reels / shorts. Choreography lives
-// in TEASER_TIMELINE: a highlight-yellow ident curtain lifts off the frame, the
-// headline lands big, a stamp slams in (the one loud beat), then quote, byline
-// and CTA — and the curtain returns so the loop is seamless.
-//
-// Everything sits inside the platform-safe area: the top ~170px and bottom
-// ~320px are where story UIs draw their own chrome.
+// Story UIs draw their own chrome over the top ~170px and bottom ~320px, so content stays inside SAFE_TOP/SAFE_BOTTOM.
 
 const SIDE = 80
 const SAFE_TOP = 170
@@ -54,7 +46,7 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
   )
   const quoteSize = fitProseSize(quote, {maxWidth: CONTENT_W, maxLines: 4, sizes: [64, 56, 50, 44, 38]})
 
-  // ----- Curtain: 0 = full-frame ident, 1 = lifted clear ----------------------
+  // open: 0 = full-frame ident, 1 = lifted clear; the curtain returns so the loop is seamless
   const closeStart = durationInFrames - f(T.curtainClose.before)
   const closing = tween(frame, closeStart, f(T.curtainClose.for), EASE.inOut)
   const open = tween(frame, f(T.curtainOpen.at), f(T.curtainOpen.for), EASE.inOut) - closing
@@ -67,10 +59,8 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
     restY: SAFE_TOP,
   })
 
-  // ----- Build ---------------------------------------------------------------
   const kickerIn = tween(frame, f(T.kicker.at), f(T.kicker.for))
-  // The swipe waits for the last headline line to be mostly up, however many
-  // lines the headline wrapped to.
+  // The swipe waits for the last headline line, however many lines it wrapped to.
   const lastLineAt = T.title.at + (fitted.lines.length - 1) * T.titleStagger
   const highlight = tween(
     frame,
@@ -82,13 +72,11 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
   const ctaWipe = tween(frame, f(T.cta.at), f(T.cta.for), EASE.inOut)
   const ctaLabel = tween(frame, f(T.cta.at + 10), f(18))
 
-  // ----- The stamp: accelerates in, lands, and the frame takes the hit --------
   const impact = f(T.stamp.at + T.stamp.for)
   const stampFly = tween(frame, f(T.stamp.at), f(T.stamp.for), EASE.in)
   const sinceImpact = frame - impact
   const recoil = sinceImpact >= 0 ? Math.sin(Math.PI * Math.min(1, sinceImpact / f(9))) * 0.07 : 0
-  // A two-frame hit that is gone again in a sixth of a second — any longer and
-  // it reads as a colour wash instead of an impact.
+  // Keep the flash to ~1/6s; any longer and it reads as a colour wash instead of an impact.
   const flash = interpolate(frame, [impact - 1, impact, impact + f(6)], [0, 0.34, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -98,17 +86,15 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
   const shakeX = shakeDecay * Math.sin(sinceImpact * 2.4)
   const shakeY = shakeDecay * Math.cos(sinceImpact * 3.1) * 0.6
 
-  // Idle life once the CTA has landed.
   const idle = Math.max(0, frame - f(T.cta.at + 36))
   const pulse = (idle % f(44)) / f(44)
   const nudge = pulse < 0.5 ? Math.sin(pulse * 2 * Math.PI) * 12 : 0
 
-  // Word-by-word quote, paced so long quotes don't run past the byline.
+  // Paced so long quotes don't run past the byline.
   const wordStagger = Math.min(2.2, f(30) / Math.max(1, words.length))
 
   return (
     <AbsoluteFill className="overflow-hidden bg-foreground font-mono">
-      {/* Diagonal rules, drifting slowly so the hold never feels frozen */}
       <AbsoluteFill className="opacity-[0.06]">
         <div className="absolute inset-0" style={{transform: `translateX(${-((frame * 0.5) % 80)}px)`}}>
           {Array.from({length: 22}).map((_, i) => (
@@ -121,10 +107,8 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
         </div>
       </AbsoluteFill>
 
-      {/* Impact flash */}
       <AbsoluteFill className="bg-background" style={{opacity: flash}} />
 
-      {/* Resting brand lockup (the light twin of the one inside the curtain) */}
       <Lockup
         fontSize={IDENT_SIZE}
         color={COLORS.background}
@@ -132,7 +116,6 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
         transform={lockup}
       />
 
-      {/* Content column */}
       <div
         className="absolute flex flex-col"
         style={{
@@ -143,7 +126,6 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
           transform: `translate(${shakeX}px, ${shakeY + closing * 60}px)`,
         }}
       >
-        {/* Kicker */}
         <div
           className="mb-8 flex items-center gap-4 text-[28px] leading-none font-bold tracking-[0.22em] text-highlight uppercase"
           style={{opacity: kickerIn, transform: `translateX(${(1 - kickerIn) * -24}px)`}}
@@ -152,8 +134,7 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
           {videoCopy?.kicker ?? 'Article'}
         </div>
 
-        {/* Headline: fitted to the frame, revealed line by line; the last line
-            gets a highlighter swipe (a dark-on-yellow twin unmasked over it). */}
+        {/* The last line gets a highlighter swipe: a dark-on-yellow twin unmasked over it. */}
         <div
           className="font-extrabold text-background"
           style={{
@@ -190,7 +171,6 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
           ))}
         </div>
 
-        {/* Stamp */}
         <div
           className="mt-9 self-start border-4 border-background bg-accent px-6 py-3.5 text-[30px] leading-none font-extrabold tracking-[0.1em] text-white uppercase shadow-[7px_7px_0_var(--color-highlight)]"
           style={{
@@ -202,7 +182,6 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
           New Article
         </div>
 
-        {/* Pull quote, word by word */}
         {words.length > 0 ? (
           <div
             className="mt-14 line-clamp-4 font-serif leading-[1.22] text-background italic"
@@ -223,7 +202,6 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
           </div>
         ) : null}
 
-        {/* Byline + CTA */}
         <div className="mt-auto">
           <div
             className="mb-7 text-[26px] leading-none font-bold tracking-[0.16em] text-background/60 uppercase"
@@ -250,7 +228,6 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
         </div>
       </div>
 
-      {/* Progress rule along the bottom edge */}
       <div
         className="absolute inset-x-0 bottom-0 h-2.5 bg-accent"
         style={{
@@ -259,8 +236,7 @@ export const ArticleTeaser: React.FC<ArticleVideoProps> = ({
         }}
       />
 
-      {/* Ident curtain, lifting off the top; its lockup is the dark twin, so the
-          wordmark appears to invert as the curtain's edge passes through it */}
+      {/* Dark-twin lockup, so the wordmark appears to invert as the curtain's edge passes through it */}
       <div
         className="absolute inset-x-0 top-0 overflow-hidden bg-highlight"
         style={{height: mix(open, height, 0)}}

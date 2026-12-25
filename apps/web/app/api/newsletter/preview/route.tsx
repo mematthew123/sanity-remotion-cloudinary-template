@@ -5,17 +5,10 @@ import {authorizeStudioRequest} from '@/lib/validateStudioUser';
 import {NEWSLETTER_BY_ID_QUERY, type NewsletterForSend} from '@/lib/sanity.queries';
 import {NewsletterTemplate} from '@/components/emails/NewsletterTemplate';
 
-// Read-only preview consumed by the Studio "Preview email" action. The Studio
-// fetch()es this route with the editor's Sanity token in an Authorization header
-// and injects the returned HTML into an iframe via `srcDoc` — so the token never
-// travels in a URL query string. Auth mirrors the render route (see
-// lib/validateStudioUser): NEWSLETTER_SEND_SECRET stays as an OPTIONAL
-// server-side fallback. The route only reads — no Sanity writes, no Resend.
+// The Studio sends the token in a header and injects the HTML via iframe srcDoc, so the token never hits a URL.
 const NEWSLETTER_SEND_SECRET = process.env.NEWSLETTER_SEND_SECRET;
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 
-// The Studio fetch()es this cross-origin with a custom Authorization header, so
-// the browser preflights with OPTIONS — allow Authorization here.
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
@@ -51,8 +44,6 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  // `drafts` perspective so the preview sees in-progress newsletter docs the
-  // editor is still composing. Token required — drafts are private.
   const client = createClient({
     projectId,
     dataset,
@@ -86,7 +77,6 @@ export async function GET(req: NextRequest) {
     headers: {
       ...corsHeaders,
       'Content-Type': 'text/html; charset=utf-8',
-      // Don't let the iframe cache stale previews while editors are iterating.
       'Cache-Control': 'no-store, no-cache, must-revalidate',
     },
   });

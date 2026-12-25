@@ -2,9 +2,6 @@
 
 import {useState} from 'react';
 
-// Public newsletter signup. Posts to /api/newsletter/subscribe, which emails a
-// double-opt-in confirm link — so success here means "check your inbox", not
-// "subscribed". Includes a hidden honeypot field (`company`) to deter bots.
 type State = 'idle' | 'submitting' | 'success' | 'error';
 
 export default function NewsletterSignup() {

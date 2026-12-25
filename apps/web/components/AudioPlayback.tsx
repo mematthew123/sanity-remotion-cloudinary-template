@@ -10,10 +10,7 @@ import {
   type RefObject,
 } from 'react';
 
-// Shares ONE <audio> element (owned by ArticleAudioPlayer) between the player
-// UI and the transcript: the transcript reads `currentTime` via rAF and drives
-// it with `seek`. The context value is intentionally STABLE (ref + memoised
-// `seek` never change identity) so consumers don't re-render as time advances.
+// The context value stays stable (ref + memoised seek) so consumers don't re-render as time advances.
 
 type AudioPlaybackValue = {
   audioRef: RefObject<HTMLAudioElement | null>;
@@ -39,7 +36,6 @@ export function AudioPlaybackProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Returns the shared playback handle, or null when used outside a provider. */
 export function useAudioPlayback(): AudioPlaybackValue | null {
   return useContext(AudioPlaybackContext);
 }

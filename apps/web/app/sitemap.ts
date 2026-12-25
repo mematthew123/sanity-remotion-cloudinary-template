@@ -3,10 +3,6 @@ import { client } from '@/lib/sanity.client';
 import { SITEMAP_QUERY } from '@/lib/sanity.queries';
 import { SITE_URL, absoluteUrl } from '@/lib/siteUrl';
 
-// Sitemap with the Google video extension: each post that has a ready render
-// carries a <video> entry (thumbnail + content URL) so rendered videos are
-// discoverable as video results, not just pages.
-
 export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -27,8 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: 'weekly',
         priority: 0.8,
       };
-      // Video sitemap extension — requires a thumbnail, so only when the poster
-      // variant exists.
+      // Video sitemap entries require a thumbnail, so only when the poster variant exists.
       if (p.video?.cloudinaryUrl && p.video.posterUrl) {
         entry.videos = [
           {

@@ -35,9 +35,7 @@ type VideoDoc = {
   variants?: VariantRow[]
 }
 
-// Cloudinary delivery URLs are public, and the cloud name is already baked into
-// every stored URL (https://res.cloudinary.com/<cloud>/video/upload/…). Reading
-// it from the doc avoids shipping a Studio env var for the live preview.
+// Reads the cloud name from a stored delivery URL so the Studio needs no Cloudinary env var.
 function cloudNameFromUrl(url?: string): string | null {
   if (!url) return null
   try {
@@ -132,7 +130,6 @@ function VariantGroup({
 }
 
 function LiveTransform({cloudName, publicId}: {cloudName: string; publicId: string}) {
-  // Registry-consistent defaults: adaptive format/quality + a fixed-gravity crop.
   // Never g_auto — content-aware gravity needs Cloudinary's paid AI add-on.
   const [transform, setTransform] = useState('f_auto,q_auto,w_640,h_640,c_fill,g_center')
   const url = `https://res.cloudinary.com/${cloudName}/video/upload/${transform}/${publicId}.mp4`

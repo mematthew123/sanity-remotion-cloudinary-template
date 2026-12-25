@@ -1,11 +1,8 @@
 import {useMemo} from 'react'
 import type {UserViewComponent} from 'sanity/structure'
 import {Badge, Box, Card, Flex, Stack, Text} from '@sanity/ui'
+// `/registry`, not the barrel — the barrel drags Remotion into the Studio bundle.
 import {findComposition} from '@template/video-core/registry'
-
-// React-free metadata import (`/registry`, not the barrel): the composition
-// catalog gives us a human label for the `template` id without dragging Remotion
-// into the Studio bundle. The player itself is a plain <video> — no Remotion.
 
 type VideoDoc = {
   title?: string

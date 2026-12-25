@@ -118,12 +118,7 @@ export async function generateMetadata({
     post.excerpt ?? 'A post rendered to video from Sanity content.';
   const url = absoluteUrl(`/posts/${slug}`);
 
-  // Prefer a rendered video's `og-image-jpg` (showcases the Cloudinary fan-out
-  // powering the social card) — the promo's when there is one, matching the
-  // home feed. It's padded to exactly 1200×630, unlike the poster, which keeps
-  // its render's aspect and would be cropped by link previews. Fall back to the
-  // post's main image cropped to the same size, then to any poster (size
-  // undeclared, since it isn't 1200×630).
+  // og-image-jpg is padded to exactly 1200×630; the poster keeps its render's aspect, so its size stays undeclared.
   const videos = [...(post.videos ?? [])].sort(
     (a, b) =>
       Number(stegaClean(b.template) === 'article-promo') -
@@ -170,12 +165,10 @@ export async function generateMetadata({
 export default async function PostPage({
   params,
 }: {
-  // Next 16: route params are async and must be awaited.
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  // sanityFetch is live + draft-aware; metadata/generateStaticParams keep the
-  // plain client so OG tags never carry stega-encoded strings.
+  // Metadata/generateStaticParams use the plain client so OG tags never carry stega-encoded strings.
   const { data: post } = await sanityFetch({
     query: SINGLE_POST_QUERY,
     params: { slug },
@@ -187,13 +180,7 @@ export default async function PostPage({
     ? urlFor(post.mainImage).width(1200).height(675).fit('crop').url()
     : null;
 
-  // Split videos: the narrated reading gets its own hero treatment (it's
-  // long-form with audio, deserves prominence). Teaser videos stay in the grid
-  // below the body. Promo videos are intentionally not surfaced on the post page
-  // (they're for newsletter/social fanout, not on-page playback).
-  // stegaClean the `template` strings before comparing: in draft/Presentation
-  // mode sanityFetch encodes invisible stega chars into them, which would break
-  // these equality checks (and the hero/grid split) inside the Studio iframe.
+  // stegaClean before comparing: in draft/Presentation mode stega chars would break these equality checks.
   const allVideos = post.videos ?? [];
   const narratedReading =
     allVideos.find((v) => stegaClean(v.template) === 'article-narrated') ?? null;
@@ -202,17 +189,10 @@ export default async function PostPage({
     return template !== 'article-narrated' && template !== 'article-promo';
   });
 
-  // The fan-out panel showcases one render's full Cloudinary variant set.
-  // Prefer the narrated reading (richest — 6 derivations); otherwise fall back
-  // to whatever render the post has so the showcase still appears.
   const fanoutVideo = narratedReading ?? shortFormVideos[0] ?? allVideos[0] ?? null;
 
-  // Narrated readings carry a WebVTT caption track reconstructed from their
-  // narration chunks (served by the sibling captions.vtt route).
   const captionsUrl = narratedReading ? `/posts/${slug}/captions.vtt` : null;
 
-  // Interactive read-along transcript: word-timed when alignment has run,
-  // paragraph-level otherwise. Only fetched for narrated posts.
   const captions = narratedReading
     ? (await sanityFetch({ query: POST_CAPTIONS_QUERY, params: { slug } })).data
     : null;
@@ -254,10 +234,6 @@ export default async function PostPage({
         )}
       </header>
 
-      {/* Standalone "listen" affordance: the audio-only narration (the
-          podcast-mp3 variant of the narrated render), surfaced right under the
-          byline so readers can start listening before scrolling. Decoupled from
-          the narrated-video hero below — listen here, watch there. */}
       {narratedReading?.podcastUrl && (
         <AudioPlaybackProvider>
           <ArticleAudioPlayer
@@ -268,9 +244,6 @@ export default async function PostPage({
         </AudioPlaybackProvider>
       )}
 
-      {/* When a narrated reading exists, surface it instead of (and where) the
-          static main image would go. The mainImage doubles as the video's
-          poster frame inside the hero. */}
       {narratedReading ? (
         <NarratedReadingHero
           video={narratedReading}

@@ -4,8 +4,6 @@ import { useState } from 'react'
 import { CldVideoPlayer } from 'next-cloudinary'
 import 'next-cloudinary/dist/cld-video-player.css'
 import { stegaClean } from 'next-sanity'
-// Safe to import from /registry in a client component: it is React-free
-// metadata (labels + dimensions), no Remotion hooks evaluate here.
 import { findComposition } from '@template/video-core/registry'
 import type { PostVideo } from '@/lib/sanity.queries'
 
@@ -24,7 +22,6 @@ function formatDuration(seconds: number): string {
 }
 
 export default function VideoPlayer({ videos }: VideoPlayerProps) {
-  // Only render videos that actually have a Cloudinary URL.
   const playable = videos.filter((v) => v.cloudinaryUrl)
 
   const [activeId, setActiveId] = useState<string>(playable[0]?._id ?? '')
@@ -34,8 +31,7 @@ export default function VideoPlayer({ videos }: VideoPlayerProps) {
   const active = playable.find((v) => v._id === activeId) ?? playable[0]
   if (!active?.cloudinaryUrl) return null
 
-  // stegaClean before the registry key lookup — stega chars (present in draft
-  // mode) would miss the COMPOSITIONS_BY_ID key and drop the label/dimensions.
+  // stegaClean first: draft-mode stega chars would miss the COMPOSITIONS_BY_ID key.
   const activeTemplate = stegaClean(active.template)
   const meta = activeTemplate ? findComposition(activeTemplate) : undefined
   const width = active.width ?? meta?.width ?? 1080
@@ -43,8 +39,6 @@ export default function VideoPlayer({ videos }: VideoPlayerProps) {
   const isPortrait = height > width
   const label = meta?.label ?? active.template ?? 'Video'
 
-  // Drive Cloudinary's player off the public id when we can resolve the cloud
-  // name; otherwise fall back to a plain <video> on the persisted URL.
   const cloudName = cloudNameFromUrl(active.cloudinaryUrl)
   const useCldPlayer = Boolean(active.cloudinaryPublicId && cloudName)
 

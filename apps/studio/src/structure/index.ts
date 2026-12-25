@@ -20,24 +20,16 @@ export const structure = (S: StructureBuilder) =>
       S.divider(),
       S.documentTypeListItem('video').title('Videos').icon(PlayIcon),
       S.documentTypeListItem('newsletter').title('Newsletters').icon(EnvelopeIcon),
-      // Singleton: one welcome-email config that drives the public signup form.
-      // Fixed document id so the subscribe/confirm routes can read it by id.
+      // Singleton with a fixed id so the subscribe/confirm routes can read it by id.
       S.listItem()
         .id('welcomeEmail')
         .title('Welcome Email')
         .icon(RocketIcon)
         .child(S.document().schemaType('welcomeEmail').documentId('welcomeEmail')),
       S.divider(),
-      // Brand-voice docs. Surfaced so editors can read/tune the voices that AI
-      // Assist actions follow. Each voice is seeded from a markdown file in
-      // `apps/studio/voices/`.
       S.documentTypeListItem('brandVoice').title('Brand Voices').icon(SparklesIcon),
     ])
 
-// Add custom views to the `video` document type: a "Preview" player for the
-// canonical render (see ../components/VideoPreview) and a "Variants" Cloudinary
-// gallery + live transform preview (see ../components/VariantViewer). Every
-// other type keeps just the default form view.
 export const getDefaultDocumentNode: DefaultDocumentNodeResolver = (S, {schemaType}) =>
   schemaType === 'video'
     ? S.document().views([

@@ -18,12 +18,6 @@ function analyticsParam(cloudName: string): string | null {
   return cachedParam
 }
 
-/**
- * Append the SDK analytics signature to a persisted Cloudinary delivery URL.
- * Returns the URL unchanged if the signature can't be resolved (graceful — we
- * never want analytics to break delivery). `VARIANTS` stays the single source of
- * truth for transforms; this only adds a tracking query param.
- */
 export function withCloudinaryAnalytics(cloudName: string, url: string): string {
   const param = analyticsParam(cloudName)
   if (!param) return url

@@ -11,8 +11,7 @@ export const metadata = {
 };
 
 export default async function PlaygroundPage() {
-  // Server-only env — passed to the client component as a prop so the cloud
-  // name never needs a NEXT_PUBLIC_* mirror.
+  // Passed as a prop so the cloud name never needs a NEXT_PUBLIC_* mirror.
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME ?? '';
   const videos = (await client.fetch(PLAYGROUND_VIDEOS_QUERY)).filter(
     (v) => v.cloudinaryPublicId,

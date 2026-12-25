@@ -14,23 +14,17 @@ import {
   voiceoverPublicId,
 } from './voiceoverStore'
 
-// Shared TTS generation loop used by both the CLI and the
-// /api/voiceover/generate route so they don't drift. Pure server-side.
-
 export type GenerateVoiceoverArgs = {
   postId: string
   voiceId: string
   modelId?: string
-  /** Skip ElevenLabs + Cloudinary; only report what *would* happen. */
   dryRun?: boolean
-  /** Per-chunk progress callback, fired after each chunk resolves. */
   onProgress?: (event: {
     index: number
     total: number
     chunk: ResolvedChunk
     cached: boolean
   }) => void | Promise<void>
-  /** Injectable Sanity client (routes pass one configured for their env). */
   sanityClient?: SanityClient
 }
 
@@ -38,7 +32,6 @@ export type GenerateVoiceoverResult = {
   chunkCount: number
   totalChars: number
   estimatedFreshCostUsd: number
-  /** On dryRun, what *would* have been written; otherwise the patched value. */
   chunks: ResolvedChunk[]
   cacheHits: number
   generated: number
@@ -92,15 +85,13 @@ export async function generateVoiceoverForPost(
   if (!post) throw new Error(`Post ${args.postId} not found (looked at ${draftId} and ${baseId})`)
   if (!post.body) throw new Error(`Post ${args.postId} has no body`)
 
-  // Reuse word alignments stored for unchanged chunks (keyed by chunk id) so
-  // re-runs skip forced alignment; new/changed chunks get aligned below.
+  // Reuse stored word alignments for unchanged chunks so re-runs skip forced alignment.
   const existingWordsById = new Map<string, WordTiming[]>()
   for (const c of post.voiceoverChunks ?? []) {
     if (c?.id && Array.isArray(c.words) && c.words.length > 0) existingWordsById.set(c.id, c.words)
   }
 
-  // Resolve word timings: reuse if stored, else run forced alignment. Failure
-  // is non-fatal — captions fall back to paragraph-level cues.
+  // Alignment failure is non-fatal — captions fall back to paragraph-level cues.
   const resolveWords = async (
     id: string,
     text: string,
@@ -151,8 +142,6 @@ export async function generateVoiceoverForPost(
 
     const cached = await existingVoiceoverUrl(publicId)
     if (cached) {
-      // Cached audio: re-fetch the MP3 only if alignment is still needed
-      // (resolveWords short-circuits when words exist).
       const words = await resolveWords(id, chunk.text, async () =>
         Buffer.from(await (await fetch(cached.url)).arrayBuffer()),
       )
@@ -184,13 +173,10 @@ export async function generateVoiceoverForPost(
     await args.onProgress?.({index: i, total: chunks.length, chunk: entry, cached: false})
   }
 
-  // Each array member needs a unique, stable `_key` or Studio errors ("Missing
-  // keys"). `id` is a hash of (text, voiceId, modelId) — suffix the index so
-  // identical paragraphs still get distinct keys.
+  // Studio needs unique `_key`s; `id` hashes the text, so suffix the index for identical paragraphs.
   const voiceoverChunks = resolved.map((chunk, i) => ({
     _key: `${chunk.id}-${i}`,
     ...chunk,
-    // Word members need stable `_key`s too; index is stable per chunk.
     ...(chunk.words
       ? {words: chunk.words.map((w, wi) => ({_key: `w${wi}`, text: w.text, start: w.start, end: w.end}))}
       : {}),

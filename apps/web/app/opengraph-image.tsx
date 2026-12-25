@@ -6,11 +6,6 @@ import {
   loadBrandFonts,
 } from '@/lib/og';
 
-/**
- * Site-wide default share card — Next applies it to every route without its own
- * `opengraph-image`. See lib/og.tsx for the card.
- */
-
 export const alt = 'Sanity + Remotion + Cloudinary Template';
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;

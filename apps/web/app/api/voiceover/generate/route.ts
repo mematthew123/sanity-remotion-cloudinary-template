@@ -2,15 +2,6 @@ import {NextRequest, NextResponse} from 'next/server'
 import {generateVoiceoverForPost} from '@/lib/voiceoverGenerate'
 import {authorizeStudioRequest} from '@/lib/validateStudioUser'
 
-// Editor-triggered voiceover generation. The Studio action POSTs here with
-// `{postId, dryRun?}`; this route runs the same shared logic as the CLI
-// (apps/web/scripts/generate-voiceover.ts) and patches `post.voiceoverChunks`.
-//
-// Shares the render route's auth (see lib/validateStudioUser): the Studio sends
-// the logged-in editor's Sanity token, validated as a write-capable project
-// member; VIDEO_RENDER_SECRET remains an optional server-side fallback.
-// Voiceover is the preparatory step of a render, so it reuses the same model.
-
 const RENDER_SECRET = process.env.VIDEO_RENDER_SECRET
 
 const corsHeaders = {
@@ -19,8 +10,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 }
 
-// Generation runs sync; allow the full Pro-plan ceiling because a long post
-// (30+ chunks) at ElevenLabs' rate-limited TTS endpoint can take ~3 minutes.
+// Long posts (30+ chunks) against ElevenLabs' rate-limited TTS can take ~3 minutes.
 export const maxDuration = 800
 
 export async function OPTIONS() {

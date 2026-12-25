@@ -17,9 +17,7 @@ import {Hero, emailStyles as styles, renderIntro} from './shared';
 export interface NewsletterTemplateProps {
   newsletter: NewsletterForSend;
   siteUrl: string;
-  // When undefined the unsubscribe row renders the Resend Broadcasts placeholder
-  // (`{{{RESEND_UNSUBSCRIBE_URL}}}`) — Resend substitutes it server-side per
-  // recipient. For test sends pass an explicit URL or leave the row out.
+  // Undefined falls back to Resend Broadcasts' placeholder, which Resend substitutes per recipient.
   unsubscribeUrl?: string;
 }
 

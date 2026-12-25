@@ -1,12 +1,6 @@
 import {defineField, defineType} from 'sanity'
 import {RocketIcon} from '@sanity/icons'
 
-// Singleton (document id "welcomeEmail") that drives the public newsletter
-// signup. It models BOTH halves of the double-opt-in flow: the plain
-// confirmation email a visitor gets on signup, and the GIF-hero welcome email
-// delivered after they confirm. Registered as a singleton in
-// src/structure/index.ts and hidden from the global "create" menu in
-// sanity.config.ts — there is only ever one.
 export const welcomeEmailType = defineType({
   name: 'welcomeEmail',
   title: 'Welcome Email',
@@ -50,8 +44,7 @@ export const welcomeEmailType = defineType({
       description:
         'The rendered video whose site-preview-gif variant is the welcome email hero. Only ready videos with variants are selectable.',
       options: {
-        // Same guard as the newsletter: the GIF URL the email embeds lives in
-        // variants[], so a half-rendered doc would silently break the hero.
+        // The GIF URL lives in variants[], so a half-rendered doc would silently break the hero.
         filter: 'status == "ready" && defined(variants)',
       },
       validation: (rule) => rule.required(),

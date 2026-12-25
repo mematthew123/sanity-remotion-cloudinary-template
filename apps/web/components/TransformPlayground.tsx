@@ -4,19 +4,9 @@ import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import type { PlaygroundVideo } from '@/lib/sanity.queries';
 
-// Public Cloudinary transform playground — the same live-transform idea as the
-// Studio VariantViewer, exposed to site visitors. Edit a transformation string
-// (or pick a preset), choose an output format, and watch Cloudinary derive it
-// from the one canonical render in real time. This is the most direct, hands-on
-// demonstration of the "one render → infinite derivations" Cloudinary story.
-
 type Format = 'mp4' | 'gif' | 'jpg';
 
-// Each preset declares the output formats it actually produces a visible result
-// in. Cloudinary's video pipeline supports a smaller effect set than its image
-// pipeline: artistic effects like sepia/pixelate are image-only, while motion
-// effects like boomerang are animated-only. Presets are disabled for formats
-// they no-op on, so the limitation is legible instead of looking broken.
+// Cloudinary's video pipeline has fewer effects than its image pipeline, so presets list the formats they work in.
 const ALL: Format[] = ['mp4', 'gif', 'jpg'];
 
 const PRESETS: { label: string; transform: string; formats: Format[] }[] = [
@@ -33,7 +23,6 @@ const PRESETS: { label: string; transform: string; formats: Format[] }[] = [
 
 const FORMATS: Format[] = ['mp4', 'gif', 'jpg'];
 
-/** Why a preset is unavailable for the current output format. */
 function disabledReason(formats: Format[]): string {
   const animated = formats.includes('mp4') || formats.includes('gif');
   if (formats.length === 1 && formats[0] === 'jpg') {
@@ -86,11 +75,7 @@ export default function TransformPlayground({ cloudName, videos }: Props) {
 
   return (
     <div className='grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_360px]'>
-      {/* Preview */}
       <div className='min-w-0'>
-        {/* Fixed, viewport-bounded stage: the media is letterboxed with
-            object-contain so portrait/square/landscape renders all fit without
-            blowing up the page height. */}
         <div className='relative h-[clamp(280px,55vh,600px)] w-full overflow-hidden rounded-xl bg-foreground/5 ring-1 ring-foreground/10'>
           {format === 'mp4' ? (
             <video
@@ -116,7 +101,6 @@ export default function TransformPlayground({ cloudName, videos }: Props) {
           )}
         </div>
 
-        {/* The resulting URL — the whole point: a plain, shareable CDN link. */}
         <div className='mt-4 flex min-w-0 items-stretch gap-2'>
           <code className='min-w-0 flex-1 overflow-x-auto rounded-lg bg-foreground/5 px-3 py-2 font-mono text-xs whitespace-nowrap text-muted ring-1 ring-foreground/10'>
             {url}
@@ -131,7 +115,6 @@ export default function TransformPlayground({ cloudName, videos }: Props) {
         </div>
       </div>
 
-      {/* Controls */}
       <div className='flex flex-col gap-6'>
         {videos.length > 1 && (
           <label className='flex flex-col gap-2'>

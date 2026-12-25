@@ -4,11 +4,7 @@ import {useMemo} from 'react'
 import {assist, defineAssistFieldAction} from '@sanity/assist'
 import {preferredVoiceId, sortVoices, useVoices, type VoiceDoc} from './voices'
 
-// Agent Actions (Transform/Generate) are a paid Sanity feature — available on
-// the Growth plan and up. On Free, the calls below 402/403. The plugin stays
-// loaded so the partner feature is always on display; this turns that
-// plan-gated failure into an explained toast instead of a raw API error.
-// Non-plan errors (schema not deployed, network) rethrow so they stay visible.
+// Agent Actions need the Growth plan; on Free they 402/403, so surface an explained toast instead.
 function isPlanGatedError(err: unknown): boolean {
   const status =
     (err as {statusCode?: number})?.statusCode ??
@@ -36,15 +32,6 @@ async function runAssistAction(
   }
 }
 
-// Brand-voice AI feature, bundled as one plugin so the root sanity.config.ts
-// stays focused on the video-render wiring. Wraps assist() to add a per-voice
-// "Brand AI" field-action menu.
-//
-// Voices are data-driven: each `brandVoice` doc (seeded from voices/*.md by
-// scripts/seed-brand-voices.ts) yields its own menu actions —
-// "Rewrite as <voice>" on text-like fields, and "Generate video copy as
-// <voice>" on `post.videoCopy`. The post's preferred `voice` reference (or the
-// default brand-voice) is sorted to the top of the menu.
 export const brandVoicePlugin = definePlugin({
   name: 'brand-voice',
   plugins: [
@@ -64,7 +51,6 @@ export const brandVoicePlugin = definePlugin({
           } = props
           // Agent Actions require the `vX` API version at this time.
           const client = useClient({apiVersion: 'vX'})
-          // Read-only client for listing voices (no special API version needed).
           const voices = useVoices(useClient({apiVersion: '2024-01-01'}))
           const toast = useToast()
 
@@ -73,13 +59,10 @@ export const brandVoicePlugin = definePlugin({
 
             const actions: ReturnType<typeof defineAssistFieldAction>[] = []
 
-            // Text-like fields (string/text/blockContent) get a "Rewrite as <voice>" action per voice.
             const isTextLike =
               schemaType.jsonType === 'string' ||
               (schemaType.jsonType === 'array' && schemaType.name === 'blockContent')
 
-            // Sort voices so the post's preferred voice (or the default
-            // brand-voice) appears first in the menu — editors usually want it.
             const sortedVoices = sortVoices(voices, preferredVoiceId(getDocumentValue))
             const voiceLabel = (v: VoiceDoc) => v.name?.trim() || v._id
 
@@ -108,7 +91,6 @@ export const brandVoicePlugin = definePlugin({
               }
             }
 
-            // The videoCopy object on `post` gets a "Generate video copy as <voice>" action per voice.
             if (documentSchemaType.name === 'post' && pathToString(path) === 'videoCopy') {
               for (const v of sortedVoices) {
                 actions.push(
@@ -118,9 +100,7 @@ export const brandVoicePlugin = definePlugin({
                       runAssistAction(toast, () =>
                         client.agent.action.generate({
                           schemaId,
-                          // createIfNotExists so this also works on a brand-new,
-                          // unsaved post: it drafts the doc with the current form
-                          // values first, which feed the $title/$excerpt/$body params.
+                          // createIfNotExists so it works on an unsaved post; form values feed $title/$excerpt/$body.
                           targetDocument: {
                             operation: 'createIfNotExists',
                             _id: documentIdForAction,

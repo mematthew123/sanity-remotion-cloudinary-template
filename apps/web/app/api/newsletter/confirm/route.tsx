@@ -6,9 +6,6 @@ import {WELCOME_EMAIL_QUERY} from '@/lib/sanity.queries';
 import {WelcomeEmailTemplate} from '@/components/emails/WelcomeEmailTemplate';
 import {verifySubscribeToken, SUBSCRIBE_TOKEN_SECRET} from '@/lib/subscribeToken';
 
-// The other half of double opt-in. The confirm link from the subscribe email
-// lands here: verify the signed token, add the contact to the Resend audience,
-// and deliver the GIF-hero welcome email. Then redirect to a friendly page.
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const RESEND_AUDIENCE_ID = process.env.RESEND_AUDIENCE_ID;
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
@@ -35,10 +32,7 @@ export async function GET(req: NextRequest) {
 
   const resend = new Resend(RESEND_API_KEY);
 
-  // Add to the audience. A create error doesn't say *why* it failed, so look
-  // the contact up: an active subscriber means a repeat click (skip the
-  // welcome); a past unsubscriber who just re-confirmed via a signed link is
-  // resubscribed; anything else (rate limit, bad key, network) is a real error.
+  // A create error doesn't say why, so look the contact up: active = repeat click, unsubscribed = resubscribe.
   const created = await resend.contacts.create({
     audienceId: RESEND_AUDIENCE_ID,
     email,
@@ -62,7 +56,6 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  // Newly subscribed → send the welcome email if the singleton is configured.
   const welcome = await client.fetch(WELCOME_EMAIL_QUERY);
   if (welcome && welcome.enabled !== false && welcome.subject && welcome.video?.gifUrl) {
     const welcomeEmail = <WelcomeEmailTemplate welcome={welcome} siteUrl={SITE_URL} />;
@@ -75,8 +68,7 @@ export async function GET(req: NextRequest) {
         html,
       });
     } catch (err) {
-      // The subscription succeeded even if the welcome bounced — don't fail the
-      // confirm over a send error; just log it.
+      // The subscription succeeded; don't fail the confirm over a welcome send error.
       console.error('Welcome email send failed:', err);
     }
   }

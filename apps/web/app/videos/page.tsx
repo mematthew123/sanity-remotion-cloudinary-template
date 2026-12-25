@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { sanityFetch } from '@/lib/sanity.live';
 import { ALL_VIDEOS_QUERY } from '@/lib/sanity.queries';
-// React-free metadata import — labels and fallback dimensions only.
 import { findComposition } from '@template/video-core/registry';
 
 export const revalidate = 60;
@@ -40,8 +39,6 @@ export default async function VideosPage() {
             const height = video.height ?? meta?.height ?? 1080;
             const label = meta?.label ?? video.template ?? 'Video';
             const postSlug = video.post?.slug?.current ?? null;
-            // Distinct output formats from the fan-out, shown as badges so the
-            // grid hints at every derivation a single render produced.
             const formats = Array.from(
               new Set(
                 (video.variants ?? [])

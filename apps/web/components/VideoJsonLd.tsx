@@ -1,10 +1,5 @@
 import type { PostVideo } from '@/lib/sanity.queries';
 
-// Emits schema.org/VideoObject JSON-LD so each rendered video is first-class,
-// indexable content (Google video results, AI answer engines). Rendered videos
-// authored from CMS content being SEO-native is a core part of the template's
-// pitch — this is what makes that true.
-
 /** Seconds → ISO 8601 duration (e.g. 95 → "PT1M35S"), per schema.org. */
 function isoDuration(seconds: number | null | undefined): string | undefined {
   if (!seconds || seconds <= 0) return undefined;
@@ -18,7 +13,6 @@ interface Props {
   videos: PostVideo[];
   postTitle: string;
   description: string;
-  /** Fallback thumbnail (the post's main image) when a video has no poster. */
   fallbackThumbnail?: string | null;
   uploadDate?: string | null;
 }

@@ -2,12 +2,6 @@ import { client } from '@/lib/sanity.client';
 import { POST_CAPTIONS_QUERY } from '@/lib/sanity.queries';
 import { buildVtt } from '@/lib/captions';
 
-// WebVTT caption track for the narrated reading. Cues come from the same
-// narration chunks that drive the render: word-level when ElevenLabs forced
-// alignment has run (grouped into short readable lines), paragraph-level
-// otherwise. Either way each chunk's `durationSeconds` advances the clock, so
-// captions stay in lock-step with the audio.
-
 export const revalidate = 60;
 
 export async function GET(

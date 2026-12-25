@@ -6,16 +6,7 @@ const SANDBOX_TIMEOUT_MS = 5 * 60 * 1000
 const snapshotBlobKey = () =>
   `snapshot-cache/${process.env.VERCEL_DEPLOYMENT_ID ?? 'local'}.json`
 
-// Resume a sandbox from the snapshot recorded at build time by
-// scripts/create-snapshot.ts. The snapshot already contains the Remotion bundle
-// uploaded via addBundleToSandbox, so the render route skips the bundle step in
-// production and just renders inside the resumed sandbox.
-//
-// `vcpus` overrides the default vCPU allocation (each vCPU also gets 2048 MB
-// of memory). Long-form narrated renders need more CPU than the default to
-// finish inside `maxDuration` — observed default sandbox does ~0.7 frames/sec
-// on a 1920x1080 narrated composition, which can't finish a multi-minute
-// reading in 13 minutes.
+// Each vCPU also gets 2048 MB; the default (~0.7 fps on narrated 1080p) can't finish inside maxDuration.
 export async function restoreSnapshot({vcpus}: {vcpus?: number} = {}) {
   const blob = await head(snapshotBlobKey(), {
     token: process.env.BLOB_READ_WRITE_TOKEN,

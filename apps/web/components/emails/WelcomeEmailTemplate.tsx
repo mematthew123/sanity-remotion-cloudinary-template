@@ -14,10 +14,6 @@ import {
 import type {WelcomeEmail} from '@/lib/sanity.queries';
 import {Hero, emailStyles as styles, renderIntro} from './shared';
 
-// The welcome email a new subscriber receives after confirming (double opt-in).
-// Content is editor-controlled via the `welcomeEmail` singleton in Studio, and
-// the GIF hero is the `site-preview-gif` variant of the chosen render — the same
-// fan-out asset the newsletter uses, here closing the visitor-facing loop.
 export interface WelcomeEmailTemplateProps {
   welcome: WelcomeEmail;
   siteUrl: string;
