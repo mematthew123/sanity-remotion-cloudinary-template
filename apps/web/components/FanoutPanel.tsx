@@ -1,7 +1,8 @@
+import {stegaClean, type StegaCleaned} from 'next-sanity'
 import type {PostVideo} from '@/lib/sanity.queries'
 import {downloadUrl} from '@/lib/downloadUrl'
 
-type Variant = NonNullable<PostVideo['variants']>[number]
+type Variant = StegaCleaned<NonNullable<PostVideo['variants']>>[number]
 
 // Labels mirror the registry's VariantDef labels.
 const PRESENTATION: Record<string, {label: string; blurb: string; download?: boolean}> = {
@@ -42,7 +43,7 @@ function specFor(v: Variant): string {
 }
 
 export default function FanoutPanel({video}: {video: PostVideo}) {
-  const variants = (video.variants ?? []).filter((v) => v.url)
+  const variants = stegaClean(video.variants ?? []).filter((v) => v.url)
   if (variants.length < 2) return null
 
   return (

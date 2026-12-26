@@ -1,19 +1,10 @@
 import {useMemo, useState} from 'react'
 import type {UserViewComponent} from 'sanity/structure'
-import {
-  Badge,
-  Box,
-  Button,
-  Card,
-  Code,
-  Flex,
-  Grid,
-  Stack,
-  Text,
-  TextInput,
-  useToast,
-} from '@sanity/ui'
-import {CopyIcon, LaunchIcon} from '@sanity/icons'
+import {Badge, Box, Button, Card, Flex, Grid, Stack, Text, TextInput} from '@sanity/ui'
+import {Code} from '@sanity/ui/code'
+import {useToast} from '@sanity/ui/toast'
+import {CopyIcon} from '@sanity/icons/Copy'
+import {LaunchIcon} from '@sanity/icons/Launch'
 import {VARIANTS} from '@template/video-core/registry'
 import type {VariantFormat, VariantId, VariantSurface} from '@template/video-core/registry'
 
@@ -66,19 +57,19 @@ function VariantCard({variant, onCopy}: {variant: VariantRow; onCopy: (url: stri
   const dims = variant.width && variant.height ? `${variant.width}×${variant.height}` : null
   return (
     <Card radius={2} shadow={1} overflow="hidden">
-      <Stack space={3}>
+      <Stack gap={3}>
         <Preview url={variant.url} format={variant.format} />
         <Box paddingX={3}>
-          <Stack space={2}>
+          <Stack gap={2}>
             <Text size={1} weight="semibold">
               {label}
             </Text>
             <Flex gap={2}>
-              <Badge tone="primary" mode="outline" fontSize={0}>
+              <Badge tone="primary" fontSize={0}>
                 {variant.format.toUpperCase()}
               </Badge>
               {dims ? (
-                <Badge tone="default" mode="outline" fontSize={0}>
+                <Badge tone="default" fontSize={0}>
                   {dims}
                 </Badge>
               ) : null}
@@ -116,11 +107,11 @@ function VariantGroup({
   onCopy: (url: string) => void
 }) {
   return (
-    <Stack space={3}>
+    <Stack gap={3}>
       <Text size={1} weight="semibold" muted>
         {title}
       </Text>
-      <Grid columns={[1, 2, 3]} gap={3}>
+      <Grid gridTemplateColumns={[1, 2, 3]} gap={3}>
         {variants.map((v) => (
           <VariantCard key={v._key ?? v.variantId} variant={v} onCopy={onCopy} />
         ))}
@@ -135,8 +126,8 @@ function LiveTransform({cloudName, publicId}: {cloudName: string; publicId: stri
   const url = `https://res.cloudinary.com/${cloudName}/video/upload/${transform}/${publicId}.mp4`
   return (
     <Card padding={4} radius={2} border tone="transparent">
-      <Stack space={4}>
-        <Stack space={2}>
+      <Stack gap={4}>
+        <Stack gap={2}>
           <Text size={1} weight="semibold">
             Try a transform
           </Text>
@@ -179,7 +170,7 @@ export const VariantViewer: UserViewComponent = ({document}) => {
     return (
       <Box padding={4}>
         <Card tone="critical" padding={4} radius={2}>
-          <Stack space={3}>
+          <Stack gap={3}>
             <Text weight="semibold">Render failed</Text>
             {doc.errorMessage ? (
               <Text size={1} muted>
@@ -217,9 +208,9 @@ export const VariantViewer: UserViewComponent = ({document}) => {
 
   return (
     <Box padding={4}>
-      <Stack space={5}>
+      <Stack gap={5}>
         <Card tone="primary" padding={4} radius={2}>
-          <Stack space={3}>
+          <Stack gap={3}>
             <Text size={3} weight="bold">
               1 render → {variants.length} Cloudinary derivations, zero re-renders
             </Text>

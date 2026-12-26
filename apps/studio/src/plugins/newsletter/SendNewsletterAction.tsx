@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import type {DocumentActionComponent, DocumentActionDescription, DocumentActionProps} from 'sanity'
-import {useToast} from '@sanity/ui'
-import {LaunchIcon} from '@sanity/icons'
+import {useToast} from '@sanity/ui/toast'
+import {LaunchIcon} from '@sanity/icons/Launch'
 import {useStudioUserToken} from '../../lib/useStudioClient'
 
 // Keep in sync with `sendableReason` in apps/web/app/api/newsletter/send/route.tsx.

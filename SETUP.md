@@ -24,7 +24,7 @@ Newsletter, Brand voice) are optional / deploy-only.
 
 ## 0. Prerequisites
 
-- **Node 20+** and **pnpm 10+**
+- **Node 22.21+** and **pnpm 10+**
 - A **Sanity** project + dataset, and an **Editor** API token
 - A **Cloudinary** account (cloud name + API key + secret)
 - A **Vercel** account — **only** to deploy the hosted app, and **Pro is

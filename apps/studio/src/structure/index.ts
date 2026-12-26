@@ -1,13 +1,11 @@
 import type {DefaultDocumentNodeResolver, StructureBuilder} from 'sanity/structure'
-import {
-  DocumentTextIcon,
-  EnvelopeIcon,
-  ImagesIcon,
-  PlayIcon,
-  RocketIcon,
-  SparklesIcon,
-  UserIcon,
-} from '@sanity/icons'
+import {DocumentTextIcon} from '@sanity/icons/DocumentText'
+import {EnvelopeIcon} from '@sanity/icons/Envelope'
+import {ImagesIcon} from '@sanity/icons/Images'
+import {PlayIcon} from '@sanity/icons/Play'
+import {RocketIcon} from '@sanity/icons/Rocket'
+import {SparklesIcon} from '@sanity/icons/Sparkles'
+import {UserIcon} from '@sanity/icons/User'
 import {VariantViewer} from '../components/VariantViewer'
 import {VideoPreview} from '../components/VideoPreview'
 

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import {stegaClean} from 'next-sanity'
 import {sanityFetch} from '@/lib/sanity.live'
 import {ALL_VIDEOS_QUERY} from '@/lib/sanity.queries'
 import {findComposition} from '@template/video-core/registry'
@@ -31,15 +32,14 @@ export default async function VideosPage() {
       ) : (
         <ul className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {playable.map((video) => {
-            const meta = video.template ? findComposition(video.template) : undefined
+            const template = stegaClean(video.template)
+            const meta = template ? findComposition(template) : undefined
             const width = video.width ?? meta?.width ?? 1080
             const height = video.height ?? meta?.height ?? 1080
             const label = meta?.label ?? video.template ?? 'Video'
             const postSlug = video.post?.slug?.current ?? null
             const formats = Array.from(
-              new Set(
-                (video.variants ?? []).map((v) => v.format).filter((f): f is string => Boolean(f)),
-              ),
+              new Set((video.variants ?? []).map((v) => v.format).filter((f) => f != null)),
             )
 
             return (

@@ -3,7 +3,7 @@ import {
   type DocumentActionDescription,
   type DocumentActionProps,
 } from 'sanity'
-import {useToast} from '@sanity/ui'
+import {useToast} from '@sanity/ui/toast'
 import {cleanVideoCopy, type ArticleVideoProps} from '@template/video-core/types'
 import {useStudioClient, useStudioUserToken} from '../lib/useStudioClient'
 

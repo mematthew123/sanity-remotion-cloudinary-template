@@ -32,7 +32,7 @@ The **render route is the only server-side mutator.** Everything else (the Studi
 | Path                  | Package                | Role                                                                                                                                                         |
 | --------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `apps/web`            | `@template/web`        | Next.js 16 site, `/api/video/render` (renders via a Vercel Sandbox or local headless Chromium), the Remotion site entry (`remotion/`) bundled for both paths |
-| `apps/studio`         | `@template/studio`     | Sanity Studio v5: schemas, the "Render" document action, the Preview + Variants views, Assist + brand voice                                                  |
+| `apps/studio`         | `@template/studio`     | Sanity Studio v7: schemas, the "Render" document action, the Preview + Variants views, Assist + brand voice                                                  |
 | `apps/blueprint`      | `@template/blueprint`  | Optional. Sanity Blueprint declaring the Sanity Context Knowledge Base and MCP endpoints behind `/ask` ([sanity-context.md](./sanity-context.md))            |
 | `packages/video-core` | `@template/video-core` | Remotion compositions, the registry, the Cloudinary variant catalog                                                                                          |
 
