@@ -1,14 +1,16 @@
 'use client'
 
-import {useEffect, useState} from 'react'
+import {useSyncExternalStore} from 'react'
+
+const subscribe = () => () => {}
 
 // Draft-mode exit banner; hidden inside the Presentation iframe (i.e. when framed).
 export default function DisableDraftMode() {
-  const [topLevel, setTopLevel] = useState(false)
-
-  useEffect(() => {
-    setTopLevel(window === window.parent && !window.opener)
-  }, [])
+  const topLevel = useSyncExternalStore(
+    subscribe,
+    () => window === window.parent && !window.opener,
+    () => false,
+  )
 
   if (!topLevel) return null
 
