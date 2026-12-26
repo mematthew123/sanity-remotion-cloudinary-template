@@ -49,7 +49,7 @@ pnpm workspaces, orchestrated with [Turborepo](https://turbo.build/) (`turbo.jso
 
 ```
 apps/web/            @template/web        — Next.js 16 site + /api/video/render (spawns a Vercel Sandbox) + Remotion site entry
-apps/studio/         @template/studio     — Sanity Studio v5: schemas, "Render" actions, Assist + brand voice
+apps/studio/         @template/studio     — Sanity Studio v7: schemas, "Render" actions, Assist + brand voice
 apps/blueprint/      @template/blueprint  — Sanity Blueprint: the Sanity Context Knowledge Base + MCP endpoints behind /ask (optional)
 packages/video-core/ @template/video-core — Remotion compositions, registry, Cloudinary variant catalog
 ```
@@ -70,7 +70,7 @@ Deeper guides live in [`docs/`](./docs/):
 
 ## Prerequisites
 
-- Node 20+
+- Node 22.21+
 - pnpm 10+
 - A [Sanity](https://www.sanity.io/) project + dataset, and an **Editor** API token (write access)
 - A [Cloudinary](https://cloudinary.com/) account (cloud name + API key/secret)

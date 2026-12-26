@@ -4,8 +4,9 @@ import {
   type DocumentActionDescription,
   type DocumentActionProps,
 } from 'sanity'
-import {useToast} from '@sanity/ui'
-import {PlayIcon, SparklesIcon} from '@sanity/icons'
+import {useToast} from '@sanity/ui/toast'
+import {PlayIcon} from '@sanity/icons/Play'
+import {SparklesIcon} from '@sanity/icons/Sparkles'
 import {extractNarrationScenes, type CompositionId} from '@template/video-core/registry'
 import {cleanVideoCopy, type ArticleVideoProps} from '@template/video-core/types'
 import {useStudioClient, useStudioUserToken} from '../lib/useStudioClient'

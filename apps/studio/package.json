@@ -10,23 +10,23 @@
     "build": "sanity build",
     "start": "sanity start",
     "deploy": "sanity deploy",
-    "typegen:extract": "sanity schema extract --path schema.json",
-    "typegen": "sanity schema extract --path schema.json && sanity typegen generate",
+    "typegen:extract": "sanity schema extract --path schema.json --force",
+    "typegen": "sanity schema extract --path schema.json --force && sanity typegen generate",
     "lint": "eslint ."
   },
   "keywords": [
     "sanity"
   ],
   "dependencies": {
-    "@sanity/assist": "^6.0.4",
-    "@sanity/icons": "^3.7.4",
-    "@sanity/ui": "^3.1.14",
-    "@sanity/vision": "^5.23.0",
+    "@sanity/assist": "^7.0.4",
+    "@sanity/icons": "^5.4.1",
+    "@sanity/ui": "^4.4.17",
+    "@sanity/vision": "^7.1.0",
     "@template/video-core": "workspace:*",
-    "react": "^19.1",
-    "react-dom": "^19.1",
-    "sanity": "^5.23.0",
-    "styled-components": "^6.1.18"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.1.0",
+    "styled-components": "^6.7.0"
   },
   "devDependencies": {
     "@sanity/eslint-config-studio": "^5.0.2",

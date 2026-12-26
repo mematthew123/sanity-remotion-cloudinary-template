@@ -1,5 +1,5 @@
 import {definePlugin, useClient, pathToString} from 'sanity'
-import {useToast} from '@sanity/ui'
+import {useToast} from '@sanity/ui/toast'
 import {useMemo} from 'react'
 import {assist, defineAssistFieldAction} from '@sanity/assist'
 import {preferredVoiceId, sortVoices, useVoices, type VoiceDoc} from './voices'

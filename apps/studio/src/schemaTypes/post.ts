@@ -1,5 +1,6 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
-import {DocumentTextIcon, SparklesIcon} from '@sanity/icons'
+import {DocumentTextIcon} from '@sanity/icons/DocumentText'
+import {SparklesIcon} from '@sanity/icons/Sparkles'
 
 const maxWords = (max: number) => (value: string | undefined) =>
   !value || value.trim().split(/\s+/).length <= max ? true : `Keep this to ${max} words or fewer`

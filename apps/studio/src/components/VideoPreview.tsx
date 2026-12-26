@@ -41,7 +41,7 @@ export const VideoPreview: UserViewComponent = ({document}) => {
     return (
       <Box padding={4}>
         <Card tone="critical" padding={4} radius={2}>
-          <Stack space={3}>
+          <Stack gap={3}>
             <Text weight="semibold">Render failed</Text>
             {doc.errorMessage ? (
               <Text size={1} muted>
@@ -76,7 +76,7 @@ export const VideoPreview: UserViewComponent = ({document}) => {
 
   return (
     <Box padding={4}>
-      <Stack space={4}>
+      <Stack gap={4}>
         <Box style={{maxWidth: isPortrait ? 360 : 720, margin: '0 auto', width: '100%'}}>
           <Card radius={2} shadow={1} overflow="hidden">
             <video
@@ -94,11 +94,11 @@ export const VideoPreview: UserViewComponent = ({document}) => {
           <Text size={1} weight="semibold">
             {label}
           </Text>
-          <Badge tone="primary" mode="outline" fontSize={0}>
+          <Badge tone="primary" fontSize={0}>
             {width}×{height}
           </Badge>
           {typeof doc.duration === 'number' ? (
-            <Badge tone="default" mode="outline" fontSize={0}>
+            <Badge tone="default" fontSize={0}>
               {doc.duration}s
             </Badge>
           ) : null}

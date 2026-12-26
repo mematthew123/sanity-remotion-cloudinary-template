@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- **Node 20+** and **pnpm 10+**
+- **Node 22.21+** and **pnpm 10+**
 - A **Sanity** project + dataset, and an **Editor** API token (see [Sanity token](#sanity-token) — this is the #1 setup pitfall)
 - A **Cloudinary** account (cloud name + API key + API secret)
 - A **Vercel** account — **only for the hosted deployment** (and for exercising the Vercel Sandbox render path locally). Connect a [Blob store](https://vercel.com/docs/storage/vercel-blob) to the project; see [vercel-sandbox.md](./vercel-sandbox.md). **Not required to run locally** — with no `BLOB_READ_WRITE_TOKEN` set, the render route falls back to headless Chromium on your machine, so Sanity + Cloudinary alone is a complete local render loop.

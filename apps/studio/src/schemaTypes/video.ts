@@ -1,5 +1,5 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
-import {PlayIcon} from '@sanity/icons'
+import {PlayIcon} from '@sanity/icons/Play'
 import {COMPOSITIONS} from '@template/video-core/registry'
 
 const narratedEnabled = import.meta.env.SANITY_STUDIO_ENABLE_NARRATED === 'true'

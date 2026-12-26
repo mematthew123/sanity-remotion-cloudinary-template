@@ -12,491 +12,529 @@
  * ---------------------------------------------------------------------------------
  */
 
-export declare const internalGroqTypeReferenceTo: unique symbol;
+export declare const internalGroqTypeReferenceTo: unique symbol
 
 // Source: schema.json
 export type VideoReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "video";
-};
+  _ref: string
+  _type: 'reference'
+  _weak?: boolean
+  [internalGroqTypeReferenceTo]?: 'video'
+}
 
 export type PostReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "post";
-};
+  _ref: string
+  _type: 'reference'
+  _weak?: boolean
+  [internalGroqTypeReferenceTo]?: 'post'
+}
 
 export type WelcomeEmail = {
-  _id: string;
-  _type: "welcomeEmail";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  enabled?: boolean;
-  subject?: string;
-  previewText?: string;
-  video?: VideoReference;
-  post?: PostReference;
-  intro?: BlockContent;
-  confirmationSubject?: string;
-  confirmationBody?: string;
-};
+  _id: string
+  _type: 'welcomeEmail'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  enabled?: boolean
+  subject?: string
+  previewText?: string
+  video?: VideoReference
+  post?: PostReference
+  intro?: BlockContent
+  confirmationSubject?: string
+  confirmationBody?: string
+}
 
 export type SanityImageAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-};
+  _ref: string
+  _type: 'reference'
+  _weak?: boolean
+  [internalGroqTypeReferenceTo]?: 'sanity.imageAsset'
+}
 
 export type BlockContent = Array<
   | {
       children?: Array<{
-        marks?: Array<string>;
-        text?: string;
-        _type: "span";
-        _key: string;
-      }>;
-      style?: "normal" | "h2" | "h3" | "h4" | "blockquote";
-      listItem?: "bullet" | "number";
+        marks?: Array<string>
+        text?: string
+        _type: 'span'
+        _key: string
+      }>
+      style?: 'normal' | 'h2' | 'h3' | 'h4' | 'blockquote'
+      listItem?: 'bullet' | 'number'
       markDefs?: Array<{
-        href?: string;
-        _type: "link";
-        _key: string;
-      }>;
-      level?: number;
-      _type: "block";
-      _key: string;
+        href?: string
+        _type: 'link'
+        _key: string
+      }>
+      level?: number
+      _type: 'block'
+      _key: string
     }
   | {
-      asset?: SanityImageAssetReference;
-      media?: unknown;
-      hotspot?: SanityImageHotspot;
-      crop?: SanityImageCrop;
-      alt?: string;
-      _type: "image";
-      _key: string;
+      asset?: SanityImageAssetReference
+      media?: unknown
+      hotspot?: SanityImageHotspot
+      crop?: SanityImageCrop
+      alt?: string
+      _type: 'image'
+      _key: string
     }
->;
+>
 
 export type Newsletter = {
-  _id: string;
-  _type: "newsletter";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: string;
-  subject?: string;
-  previewText?: string;
-  video?: VideoReference;
-  post?: PostReference;
-  intro?: BlockContent;
+  _id: string
+  _type: 'newsletter'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  title?: string
+  subject?: string
+  previewText?: string
+  video?: VideoReference
+  post?: PostReference
+  intro?: BlockContent
   recipientSelection?: {
-    selectionType?: "test" | "audience";
-    testEmails?: Array<string>;
-  };
-  status?: "draft" | "sending" | "sent" | "failed";
-  lastTestSentAt?: string;
-  sentAt?: string;
-  recipientCount?: number;
-  resendBroadcastId?: string;
-};
+    selectionType?: 'test' | 'audience'
+    testEmails?: Array<string>
+  }
+  status?: 'draft' | 'sending' | 'sent' | 'failed'
+  lastTestSentAt?: string
+  sentAt?: string
+  recipientCount?: number
+  resendBroadcastId?: string
+}
 
 export type Video = {
-  _id: string;
-  _type: "video";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: string;
-  cloudinaryPublicId?: string;
-  cloudinaryUrl?: string;
-  status?: "rendering" | "uploading" | "ready" | "failed" | "replaced";
-  errorMessage?: string;
-  post?: PostReference;
-  format?: "mp4";
-  template?: "article-promo" | "article-teaser" | "article-narrated";
-  duration?: number;
-  width?: number;
-  height?: number;
+  _id: string
+  _type: 'video'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  title?: string
+  cloudinaryPublicId?: string
+  cloudinaryUrl?: string
+  status?: 'rendering' | 'uploading' | 'ready' | 'failed' | 'replaced'
+  errorMessage?: string
+  post?: PostReference
+  format?: 'mp4'
+  template?: 'article-promo' | 'article-teaser' | 'article-narrated'
+  duration?: number
+  width?: number
+  height?: number
   variants?: Array<{
-    variantId?: string;
-    surface?: string;
-    format?: string;
-    url?: string;
-    width?: number;
-    height?: number;
-    _key: string;
-  }>;
-  renderStartedAt?: string;
-  renderedAt?: string;
-  inputProps?: string;
-};
+    variantId?: string
+    surface?: string
+    format?: string
+    url?: string
+    width?: number
+    height?: number
+    _key: string
+  }>
+  renderStartedAt?: string
+  renderedAt?: string
+  inputProps?: string
+}
 
 export type AuthorReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "author";
-};
+  _ref: string
+  _type: 'reference'
+  _weak?: boolean
+  [internalGroqTypeReferenceTo]?: 'author'
+}
 
 export type BrandVoiceReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "brandVoice";
-};
+  _ref: string
+  _type: 'reference'
+  _weak?: boolean
+  [internalGroqTypeReferenceTo]?: 'brandVoice'
+}
 
 export type Post = {
-  _id: string;
-  _type: "post";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: string;
-  slug?: Slug;
-  author?: AuthorReference;
-  excerpt?: string;
+  _id: string
+  _type: 'post'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  title?: string
+  slug?: Slug
+  author?: AuthorReference
+  excerpt?: string
   mainImage?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    alt?: string;
-    _type: "image";
-  };
-  publishedAt?: string;
-  body?: BlockContent;
-  voice?: BrandVoiceReference;
-  autoGenerateVideoOnPublish?: boolean;
+    asset?: SanityImageAssetReference
+    media?: unknown
+    hotspot?: SanityImageHotspot
+    crop?: SanityImageCrop
+    alt?: string
+    _type: 'image'
+  }
+  publishedAt?: string
+  body?: BlockContent
+  voice?: BrandVoiceReference
+  autoGenerateVideoOnPublish?: boolean
   voiceoverChunks?: Array<{
-    id?: string;
-    text?: string;
-    audioUrl?: string;
-    durationSeconds?: number;
+    id?: string
+    text?: string
+    audioUrl?: string
+    durationSeconds?: number
     words?: Array<{
-      text?: string;
-      start?: number;
-      end?: number;
-      _key: string;
-    }>;
-    _key: string;
-  }>;
+      text?: string
+      start?: number
+      end?: number
+      _key: string
+    }>
+    _key: string
+  }>
   videoCopy?: {
-    kicker?: string;
-    headline?: string;
-    subhead?: string;
-    pullQuote?: string;
-    ctaPrimary?: string;
-    ctaSecondary?: string;
-  };
-};
+    kicker?: string
+    headline?: string
+    subhead?: string
+    pullQuote?: string
+    ctaPrimary?: string
+    ctaSecondary?: string
+  }
+}
 
 export type BrandVoice = {
-  _id: string;
-  _type: "brandVoice";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  name?: string;
-  slug?: Slug;
-  instructions?: string;
-};
+  _id: string
+  _type: 'brandVoice'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  name?: string
+  slug?: Slug
+  instructions?: string
+}
 
 export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
-};
+  _type: 'slug'
+  current?: string
+  source?: string
+}
 
 export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
+  _type: 'sanity.imageCrop'
+  top?: number
+  bottom?: number
+  left?: number
+  right?: number
+}
 
 export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
-};
+  _type: 'sanity.imageHotspot'
+  x?: number
+  y?: number
+  height?: number
+  width?: number
+}
 
 export type Author = {
-  _id: string;
-  _type: "author";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  name?: string;
-  slug?: Slug;
+  _id: string
+  _type: 'author'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  name?: string
+  slug?: Slug
   image?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    alt?: string;
-    _type: "image";
-  };
+    asset?: SanityImageAssetReference
+    media?: unknown
+    hotspot?: SanityImageHotspot
+    crop?: SanityImageCrop
+    alt?: string
+    _type: 'image'
+  }
   bio?: Array<{
     children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "normal";
-    listItem?: never;
+      marks?: Array<string>
+      text?: string
+      _type: 'span'
+      _key: string
+    }>
+    style?: 'normal'
+    listItem?: never
     markDefs?: Array<{
-      href?: string;
-      _type: "link";
-      _key: string;
-    }>;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }>;
-};
+      href?: string
+      _type: 'link'
+      _key: string
+    }>
+    level?: number
+    _type: 'block'
+    _key: string
+  }>
+}
+
+export type SanityReleaseMetadata = {
+  _type: 'sanity.releaseMetadata'
+  title?: string
+  description?: string
+  releaseType?: 'asap' | 'scheduled' | 'undecided'
+  intendedPublishAt?: string
+  cardinality?: 'many' | 'one'
+}
+
+export type SystemRelease = {
+  _id: string
+  _type: 'system.release'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  name?: string
+  state?:
+    | 'active'
+    | 'archiving'
+    | 'unarchiving'
+    | 'archived'
+    | 'published'
+    | 'publishing'
+    | 'scheduled'
+    | 'scheduling'
+  error?: {
+    message?: string
+  }
+  publishAt?: string
+  publishedAt?: string
+  metadata?: SanityReleaseMetadata
+  finalDocumentStates?: Array<{
+    id?: string
+    _key: string
+  }>
+  userId?: string
+}
 
 export type SanityAssistInstructionTask = {
-  _type: "sanity.assist.instructionTask";
-  path?: string;
-  instructionKey?: string;
-  started?: string;
-  updated?: string;
-  info?: string;
-};
+  _type: 'sanity.assist.instructionTask'
+  path?: string
+  instructionKey?: string
+  started?: string
+  updated?: string
+  info?: string
+}
 
 export type SanityAssistTaskStatus = {
-  _type: "sanity.assist.task.status";
+  _type: 'sanity.assist.task.status'
   tasks?: Array<
     {
-      _key: string;
+      _key: string
     } & SanityAssistInstructionTask
-  >;
-};
+  >
+}
 
 export type SanityAssistSchemaTypeAnnotations = {
-  _type: "sanity.assist.schemaType.annotations";
-  title?: string;
+  _type: 'sanity.assist.schemaType.annotations'
+  title?: string
   fields?: Array<
     {
-      _key: string;
+      _key: string
     } & SanityAssistSchemaTypeField
-  >;
-};
+  >
+}
 
 export type SanityAssistOutputType = {
-  _type: "sanity.assist.output.type";
-  type?: string;
-};
+  _type: 'sanity.assist.output.type'
+  type?: string
+}
 
 export type SanityAssistOutputField = {
-  _type: "sanity.assist.output.field";
-  path?: string;
-};
+  _type: 'sanity.assist.output.field'
+  path?: string
+}
 
 export type AssistInstructionContextReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "assist.instruction.context";
-};
+  _ref: string
+  _type: 'reference'
+  _weak?: boolean
+  [internalGroqTypeReferenceTo]?: 'assist.instruction.context'
+}
 
 export type SanityAssistInstructionContext = {
-  _type: "sanity.assist.instruction.context";
-  reference?: AssistInstructionContextReference;
-};
+  _type: 'sanity.assist.instruction.context'
+  reference?: AssistInstructionContextReference
+}
 
 export type AssistInstructionContext = {
-  _id: string;
-  _type: "assist.instruction.context";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: string;
+  _id: string
+  _type: 'assist.instruction.context'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  title?: string
   context?: Array<{
     children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "normal";
-    listItem?: never;
-    markDefs?: null;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }>;
-};
+      marks?: Array<string>
+      text?: string
+      _type: 'span'
+      _key: string
+    }>
+    style?: 'normal'
+    listItem?: never
+    markDefs?: null
+    level?: number
+    _type: 'block'
+    _key: string
+  }>
+}
 
 export type SanityAssistInstructionUserInput = {
-  _type: "sanity.assist.instruction.userInput";
-  message?: string;
-  description?: string;
-};
+  _type: 'sanity.assist.instruction.userInput'
+  message?: string
+  description?: string
+}
 
 export type SanityAssistInstructionPrompt = Array<{
   children?: Array<
     | {
-        marks?: Array<string>;
-        text?: string;
-        _type: "span";
-        _key: string;
+        marks?: Array<string>
+        text?: string
+        _type: 'span'
+        _key: string
       }
     | ({
-        _key: string;
+        _key: string
       } & SanityAssistInstructionFieldRef)
     | ({
-        _key: string;
+        _key: string
       } & SanityAssistInstructionContext)
     | ({
-        _key: string;
+        _key: string
       } & SanityAssistInstructionUserInput)
-  >;
-  style?: "normal";
-  listItem?: never;
-  markDefs?: null;
-  level?: number;
-  _type: "block";
-  _key: string;
-}>;
+  >
+  style?: 'normal'
+  listItem?: never
+  markDefs?: null
+  level?: number
+  _type: 'block'
+  _key: string
+}>
 
 export type SanityAssistInstructionFieldRef = {
-  _type: "sanity.assist.instruction.fieldRef";
-  path?: string;
-};
+  _type: 'sanity.assist.instruction.fieldRef'
+  path?: string
+}
 
 export type SanityAssistInstruction = {
-  _type: "sanity.assist.instruction";
-  prompt?: SanityAssistInstructionPrompt;
-  icon?: string;
-  title?: string;
-  userId?: string;
-  createdById?: string;
+  _type: 'sanity.assist.instruction'
+  prompt?: SanityAssistInstructionPrompt
+  icon?: string
+  title?: string
+  userId?: string
+  createdById?: string
   output?: Array<
     | ({
-        _key: string;
+        _key: string
       } & SanityAssistOutputField)
     | ({
-        _key: string;
+        _key: string
       } & SanityAssistOutputType)
-  >;
-};
+  >
+}
 
 export type SanityAssistSchemaTypeField = {
-  _type: "sanity.assist.schemaType.field";
-  path?: string;
+  _type: 'sanity.assist.schemaType.field'
+  path?: string
   instructions?: Array<
     {
-      _key: string;
+      _key: string
     } & SanityAssistInstruction
-  >;
-};
+  >
+}
 
 export type SanityImagePaletteSwatch = {
-  _type: "sanity.imagePaletteSwatch";
-  background?: string;
-  foreground?: string;
-  population?: number;
-  title?: string;
-};
+  _type: 'sanity.imagePaletteSwatch'
+  background?: string
+  foreground?: string
+  population?: number
+  title?: string
+}
 
 export type SanityImagePalette = {
-  _type: "sanity.imagePalette";
-  darkMuted?: SanityImagePaletteSwatch;
-  lightVibrant?: SanityImagePaletteSwatch;
-  darkVibrant?: SanityImagePaletteSwatch;
-  vibrant?: SanityImagePaletteSwatch;
-  dominant?: SanityImagePaletteSwatch;
-  lightMuted?: SanityImagePaletteSwatch;
-  muted?: SanityImagePaletteSwatch;
-};
+  _type: 'sanity.imagePalette'
+  darkMuted?: SanityImagePaletteSwatch
+  lightVibrant?: SanityImagePaletteSwatch
+  darkVibrant?: SanityImagePaletteSwatch
+  vibrant?: SanityImagePaletteSwatch
+  dominant?: SanityImagePaletteSwatch
+  lightMuted?: SanityImagePaletteSwatch
+  muted?: SanityImagePaletteSwatch
+}
 
 export type SanityImageDimensions = {
-  _type: "sanity.imageDimensions";
-  height?: number;
-  width?: number;
-  aspectRatio?: number;
-};
+  _type: 'sanity.imageDimensions'
+  height?: number
+  width?: number
+  aspectRatio?: number
+}
 
 export type SanityImageMetadata = {
-  _type: "sanity.imageMetadata";
-  location?: Geopoint;
-  dimensions?: SanityImageDimensions;
-  palette?: SanityImagePalette;
-  lqip?: string;
-  blurHash?: string;
-  thumbHash?: string;
-  hasAlpha?: boolean;
-  isOpaque?: boolean;
-};
+  _type: 'sanity.imageMetadata'
+  location?: Geopoint
+  dimensions?: SanityImageDimensions
+  palette?: SanityImagePalette
+  lqip?: string
+  blurHash?: string
+  thumbHash?: string
+  hasAlpha?: boolean
+  isOpaque?: boolean
+}
 
 export type SanityFileAsset = {
-  _id: string;
-  _type: "sanity.fileAsset";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  originalFilename?: string;
-  label?: string;
-  title?: string;
-  description?: string;
-  altText?: string;
-  sha1hash?: string;
-  extension?: string;
-  mimeType?: string;
-  size?: number;
-  assetId?: string;
-  uploadId?: string;
-  path?: string;
-  url?: string;
-  source?: SanityAssetSourceData;
-};
+  _id: string
+  _type: 'sanity.fileAsset'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  originalFilename?: string
+  label?: string
+  title?: string
+  description?: string
+  altText?: string
+  sha1hash?: string
+  extension?: string
+  mimeType?: string
+  size?: number
+  assetId?: string
+  uploadId?: string
+  path?: string
+  url?: string
+  source?: SanityAssetSourceData
+}
 
 export type SanityAssetSourceData = {
-  _type: "sanity.assetSourceData";
-  name?: string;
-  id?: string;
-  url?: string;
-};
+  _type: 'sanity.assetSourceData'
+  name?: string
+  id?: string
+  url?: string
+}
 
 export type SanityImageAsset = {
-  _id: string;
-  _type: "sanity.imageAsset";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  originalFilename?: string;
-  label?: string;
-  title?: string;
-  description?: string;
-  altText?: string;
-  sha1hash?: string;
-  extension?: string;
-  mimeType?: string;
-  size?: number;
-  assetId?: string;
-  uploadId?: string;
-  path?: string;
-  url?: string;
-  metadata?: SanityImageMetadata;
-  source?: SanityAssetSourceData;
-};
+  _id: string
+  _type: 'sanity.imageAsset'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  originalFilename?: string
+  label?: string
+  title?: string
+  description?: string
+  altText?: string
+  sha1hash?: string
+  extension?: string
+  mimeType?: string
+  size?: number
+  assetId?: string
+  uploadId?: string
+  path?: string
+  url?: string
+  metadata?: SanityImageMetadata
+  source?: SanityAssetSourceData
+}
 
 export type Geopoint = {
-  _type: "geopoint";
-  lat?: number;
-  lng?: number;
-  alt?: number;
-};
+  _type: 'geopoint'
+  lat?: number
+  lng?: number
+  alt?: number
+}
 
 export type AllSanitySchemaTypes =
   | VideoReference
@@ -514,6 +552,8 @@ export type AllSanitySchemaTypes =
   | SanityImageCrop
   | SanityImageHotspot
   | Author
+  | SanityReleaseMetadata
+  | SystemRelease
   | SanityAssistInstructionTask
   | SanityAssistTaskStatus
   | SanityAssistSchemaTypeAnnotations
@@ -534,340 +574,335 @@ export type AllSanitySchemaTypes =
   | SanityFileAsset
   | SanityAssetSourceData
   | SanityImageAsset
-  | Geopoint;
+  | Geopoint
 
 // Source: ../web/lib/sanity.queries.ts
 // Variable: ALL_POSTS_QUERY
 // Query: *[_type == "post" && defined(slug.current)] | order(publishedAt desc){    _id,    title,    slug,    publishedAt,    excerpt,    mainImage,    "authorName": author->name,    "preview": *[_type == "video" && post._ref == ^._id && status == "ready" && defined(cloudinaryUrl)] | order((template == "article-promo") desc, renderedAt desc)[0]{      "previewVideoUrl": variants[variantId == "site-mp4"][0].url,      "posterUrl": variants[variantId == "site-poster-jpg"][0].url    }  }
 export type ALL_POSTS_QUERY_RESULT = Array<{
-  _id: string;
-  title: string | null;
-  slug: Slug | null;
-  publishedAt: string | null;
-  excerpt: string | null;
+  _id: string
+  title: string | null
+  slug: {
+    _type: 'slug'
+    current: string
+    source?: string
+  }
+  publishedAt: string | null
+  excerpt: string | null
   mainImage: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    alt?: string;
-    _type: "image";
-  } | null;
-  authorName: string | null;
+    asset?: SanityImageAssetReference
+    media?: unknown
+    hotspot?: SanityImageHotspot
+    crop?: SanityImageCrop
+    alt?: string
+    _type: 'image'
+  } | null
+  authorName: string | null
   preview: {
-    previewVideoUrl: string | null;
-    posterUrl: string | null;
-  } | null;
-}>;
+    previewVideoUrl: string | null
+    posterUrl: string | null
+  } | null
+}>
 
 // Source: ../web/lib/sanity.queries.ts
 // Variable: SINGLE_POST_QUERY
 // Query: *[_type == "post" && slug.current == $slug][0]{    _id,    title,    slug,    publishedAt,    excerpt,    body,    "authorName": author->name,    "authorImageUrl": author->image.asset->url,    mainImage,    "videos": *[_type == "video" && post._ref == ^._id && status == "ready" && defined(cloudinaryUrl)] | order(renderedAt desc){      _id,      title,      template,      format,      duration,      width,      height,      cloudinaryUrl,      cloudinaryPublicId,      renderStartedAt,      renderedAt,      "podcastUrl": variants[variantId == "podcast-mp3"][0].url,      "posterUrl": variants[variantId == "site-poster-jpg"][0].url,      "ogImageUrl": variants[variantId == "og-image-jpg"][0].url,      "youtubeUrl": variants[variantId == "youtube-1080p-mp4"][0].url,      "siteMp4Url": variants[variantId == "site-mp4"][0].url,        variants[]{variantId, surface, format, url, width, height}    }  }
 export type SINGLE_POST_QUERY_RESULT = {
-  _id: string;
-  title: string | null;
-  slug: Slug | null;
-  publishedAt: string | null;
-  excerpt: string | null;
-  body: BlockContent | null;
-  authorName: string | null;
-  authorImageUrl: string | null;
+  _id: string
+  title: string | null
+  slug: Slug | null
+  publishedAt: string | null
+  excerpt: string | null
+  body: BlockContent | null
+  authorName: string | null
+  authorImageUrl: string | null
   mainImage: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    alt?: string;
-    _type: "image";
-  } | null;
+    asset?: SanityImageAssetReference
+    media?: unknown
+    hotspot?: SanityImageHotspot
+    crop?: SanityImageCrop
+    alt?: string
+    _type: 'image'
+  } | null
   videos: Array<{
-    _id: string;
-    title: string | null;
-    template: "article-narrated" | "article-promo" | "article-teaser" | null;
-    format: "mp4" | null;
-    duration: number | null;
-    width: number | null;
-    height: number | null;
-    cloudinaryUrl: string | null;
-    cloudinaryPublicId: string | null;
-    renderStartedAt: string | null;
-    renderedAt: string | null;
-    podcastUrl: string | null;
-    posterUrl: string | null;
-    ogImageUrl: string | null;
-    youtubeUrl: string | null;
-    siteMp4Url: string | null;
+    _id: string
+    title: string | null
+    template: 'article-narrated' | 'article-promo' | 'article-teaser' | null
+    format: 'mp4' | null
+    duration: number | null
+    width: number | null
+    height: number | null
+    cloudinaryUrl: string
+    cloudinaryPublicId: string | null
+    renderStartedAt: string | null
+    renderedAt: string | null
+    podcastUrl: string | null
+    posterUrl: string | null
+    ogImageUrl: string | null
+    youtubeUrl: string | null
+    siteMp4Url: string | null
     variants: Array<{
-      variantId: string | null;
-      surface: string | null;
-      format: string | null;
-      url: string | null;
-      width: number | null;
-      height: number | null;
-    }> | null;
-  }>;
-} | null;
+      variantId: string | null
+      surface: string | null
+      format: string | null
+      url: string | null
+      width: number | null
+      height: number | null
+    }> | null
+  }>
+} | null
 
 // Source: ../web/lib/sanity.queries.ts
 // Variable: ALL_VIDEOS_QUERY
 // Query: *[_type == "video" && status == "ready" && defined(cloudinaryUrl)] | order(renderedAt desc){    _id,    title,    template,    format,    duration,    width,    height,    cloudinaryUrl,    cloudinaryPublicId,    renderedAt,    "posterUrl": variants[variantId == "site-poster-jpg"][0].url,    "siteMp4Url": variants[variantId == "site-mp4"][0].url,      variants[]{variantId, surface, format, url, width, height},    "post": post->{title, slug}  }
 export type ALL_VIDEOS_QUERY_RESULT = Array<{
-  _id: string;
-  title: string | null;
-  template: "article-narrated" | "article-promo" | "article-teaser" | null;
-  format: "mp4" | null;
-  duration: number | null;
-  width: number | null;
-  height: number | null;
-  cloudinaryUrl: string;
-  cloudinaryPublicId: string | null;
-  renderedAt: string | null;
-  posterUrl: string | null;
-  siteMp4Url: string | null;
+  _id: string
+  title: string | null
+  template: 'article-narrated' | 'article-promo' | 'article-teaser' | null
+  format: 'mp4' | null
+  duration: number | null
+  width: number | null
+  height: number | null
+  cloudinaryUrl: string
+  cloudinaryPublicId: string | null
+  renderedAt: string | null
+  posterUrl: string | null
+  siteMp4Url: string | null
   variants: Array<{
-    variantId: string | null;
-    surface: string | null;
-    format: string | null;
-    url: string | null;
-    width: number | null;
-    height: number | null;
-  }> | null;
+    variantId: string | null
+    surface: string | null
+    format: string | null
+    url: string | null
+    width: number | null
+    height: number | null
+  }> | null
   post: {
-    title: string | null;
-    slug: Slug | null;
-  } | null;
-}>;
+    title: string | null
+    slug: Slug | null
+  } | null
+}>
 
 // Source: ../web/lib/sanity.queries.ts
 // Variable: PODCAST_FEED_QUERY
 // Query: *[_type == "video" && template == "article-narrated" && status == "ready" && count(variants[variantId == "podcast-mp3"]) > 0] | order(renderedAt desc){    _id,    title,    duration,    renderedAt,    "audioUrl": variants[variantId == "podcast-mp3"][0].url,    "post": post->{title, excerpt, "slug": slug.current}  }
 export type PODCAST_FEED_QUERY_RESULT = Array<{
-  _id: string;
-  title: string | null;
-  duration: number | null;
-  renderedAt: string | null;
-  audioUrl: string | null;
+  _id: string
+  title: string | null
+  duration: number | null
+  renderedAt: string | null
+  audioUrl: string | null
   post: {
-    title: string | null;
-    excerpt: string | null;
-    slug: string | null;
-  } | null;
-}>;
+    title: string | null
+    excerpt: string | null
+    slug: string | null
+  } | null
+}>
 
 // Source: ../web/lib/sanity.queries.ts
 // Variable: SITEMAP_QUERY
 // Query: *[_type == "post" && defined(slug.current)] | order(publishedAt desc){    "slug": slug.current,    title,    excerpt,    publishedAt,    _updatedAt,    "video": *[_type == "video" && post._ref == ^._id && status == "ready" && defined(cloudinaryUrl) && template != "article-promo"] | order((template == "article-narrated") desc, renderedAt desc)[0]{      title,      cloudinaryUrl,      "posterUrl": variants[variantId == "site-poster-jpg"][0].url    }  }
 export type SITEMAP_QUERY_RESULT = Array<{
-  slug: string | null;
-  title: string | null;
-  excerpt: string | null;
-  publishedAt: string | null;
-  _updatedAt: string;
+  slug: string
+  title: string | null
+  excerpt: string | null
+  publishedAt: string | null
+  _updatedAt: string
   video: {
-    title: string | null;
-    cloudinaryUrl: string | null;
-    posterUrl: string | null;
-  } | null;
-}>;
+    title: string | null
+    cloudinaryUrl: string
+    posterUrl: string | null
+  } | null
+}>
 
 // Source: ../web/lib/sanity.queries.ts
 // Variable: POST_CAPTIONS_QUERY
 // Query: *[_type == "post" && slug.current == $slug][0]{    "chunks": voiceoverChunks[]{text, durationSeconds, words[]{text, start, end}}  }
 export type POST_CAPTIONS_QUERY_RESULT = {
   chunks: Array<{
-    text: string | null;
-    durationSeconds: number | null;
+    text: string | null
+    durationSeconds: number | null
     words: Array<{
-      text: string | null;
-      start: number | null;
-      end: number | null;
-    }> | null;
-  }> | null;
-} | null;
+      text: string | null
+      start: number | null
+      end: number | null
+    }> | null
+  }> | null
+} | null
 
 // Source: ../web/lib/sanity.queries.ts
 // Variable: PLAYGROUND_VIDEOS_QUERY
 // Query: *[_type == "video" && status == "ready" && defined(cloudinaryPublicId)] | order(renderedAt desc)[0...12]{    _id,    title,    template,    width,    height,    cloudinaryPublicId  }
 export type PLAYGROUND_VIDEOS_QUERY_RESULT = Array<{
-  _id: string;
-  title: string | null;
-  template: "article-narrated" | "article-promo" | "article-teaser" | null;
-  width: number | null;
-  height: number | null;
-  cloudinaryPublicId: string;
-}>;
+  _id: string
+  title: string | null
+  template: 'article-narrated' | 'article-promo' | 'article-teaser' | null
+  width: number | null
+  height: number | null
+  cloudinaryPublicId: string
+}>
 
 // Source: ../web/lib/sanity.queries.ts
 // Variable: NEWSLETTER_BY_ID_QUERY
 // Query: *[_type == "newsletter" && _id == $id][0]{  _id,  _rev,  _updatedAt,  title,  subject,  previewText,  intro,  recipientSelection,  status,  lastTestSentAt,  sentAt,  recipientCount,  resendBroadcastId,  video->{    _id,    title,    cloudinaryPublicId,    status,    "gifUrl": variants[variantId == "site-preview-gif"][0].url,    "posterUrl": variants[variantId == "site-poster-jpg"][0].url  },  post->{    title,    excerpt,    "slug": slug.current,    publishedAt,    "authorName": author->name  }}
 export type NEWSLETTER_BY_ID_QUERY_RESULT = {
-  _id: string;
-  _rev: string;
-  _updatedAt: string;
-  title: string | null;
-  subject: string | null;
-  previewText: string | null;
-  intro: BlockContent | null;
+  _id: string
+  _rev: string
+  _updatedAt: string
+  title: string | null
+  subject: string | null
+  previewText: string | null
+  intro: BlockContent | null
   recipientSelection: {
-    selectionType?: "audience" | "test";
-    testEmails?: Array<string>;
-  } | null;
-  status: "draft" | "failed" | "sending" | "sent" | null;
-  lastTestSentAt: string | null;
-  sentAt: string | null;
-  recipientCount: number | null;
-  resendBroadcastId: string | null;
+    selectionType?: 'audience' | 'test'
+    testEmails?: Array<string>
+  } | null
+  status: 'draft' | 'failed' | 'sending' | 'sent' | null
+  lastTestSentAt: string | null
+  sentAt: string | null
+  recipientCount: number | null
+  resendBroadcastId: string | null
   video: {
-    _id: string;
-    title: string | null;
-    cloudinaryPublicId: string | null;
-    status: "failed" | "ready" | "rendering" | "replaced" | "uploading" | null;
-    gifUrl: string | null;
-    posterUrl: string | null;
-  } | null;
+    _id: string
+    title: string | null
+    cloudinaryPublicId: string | null
+    status: 'failed' | 'ready' | 'rendering' | 'replaced' | 'uploading' | null
+    gifUrl: string | null
+    posterUrl: string | null
+  } | null
   post: {
-    title: string | null;
-    excerpt: string | null;
-    slug: string | null;
-    publishedAt: string | null;
-    authorName: string | null;
-  } | null;
-} | null;
+    title: string | null
+    excerpt: string | null
+    slug: string | null
+    publishedAt: string | null
+    authorName: string | null
+  } | null
+} | null
 
 // Source: ../web/lib/sanity.queries.ts
 // Variable: NEWSLETTER_BY_EITHER_ID_QUERY
 // Query: *[_type == "newsletter" && _id in [$draftId, $baseId]] | order(_updatedAt desc)[0]{  _id,  _rev,  _updatedAt,  title,  subject,  previewText,  intro,  recipientSelection,  status,  lastTestSentAt,  sentAt,  recipientCount,  resendBroadcastId,  video->{    _id,    title,    cloudinaryPublicId,    status,    "gifUrl": variants[variantId == "site-preview-gif"][0].url,    "posterUrl": variants[variantId == "site-poster-jpg"][0].url  },  post->{    title,    excerpt,    "slug": slug.current,    publishedAt,    "authorName": author->name  }}
 export type NEWSLETTER_BY_EITHER_ID_QUERY_RESULT = {
-  _id: string;
-  _rev: string;
-  _updatedAt: string;
-  title: string | null;
-  subject: string | null;
-  previewText: string | null;
-  intro: BlockContent | null;
+  _id: string
+  _rev: string
+  _updatedAt: string
+  title: string | null
+  subject: string | null
+  previewText: string | null
+  intro: BlockContent | null
   recipientSelection: {
-    selectionType?: "audience" | "test";
-    testEmails?: Array<string>;
-  } | null;
-  status: "draft" | "failed" | "sending" | "sent" | null;
-  lastTestSentAt: string | null;
-  sentAt: string | null;
-  recipientCount: number | null;
-  resendBroadcastId: string | null;
+    selectionType?: 'audience' | 'test'
+    testEmails?: Array<string>
+  } | null
+  status: 'draft' | 'failed' | 'sending' | 'sent' | null
+  lastTestSentAt: string | null
+  sentAt: string | null
+  recipientCount: number | null
+  resendBroadcastId: string | null
   video: {
-    _id: string;
-    title: string | null;
-    cloudinaryPublicId: string | null;
-    status: "failed" | "ready" | "rendering" | "replaced" | "uploading" | null;
-    gifUrl: string | null;
-    posterUrl: string | null;
-  } | null;
+    _id: string
+    title: string | null
+    cloudinaryPublicId: string | null
+    status: 'failed' | 'ready' | 'rendering' | 'replaced' | 'uploading' | null
+    gifUrl: string | null
+    posterUrl: string | null
+  } | null
   post: {
-    title: string | null;
-    excerpt: string | null;
-    slug: string | null;
-    publishedAt: string | null;
-    authorName: string | null;
-  } | null;
-} | null;
+    title: string | null
+    excerpt: string | null
+    slug: string | null
+    publishedAt: string | null
+    authorName: string | null
+  } | null
+} | null
 
 // Source: ../web/lib/sanity.queries.ts
 // Variable: WELCOME_EMAIL_QUERY
 // Query: *[_id == "welcomeEmail"][0]{    enabled,    subject,    previewText,    intro,    confirmationSubject,    confirmationBody,    video->{    _id,    title,    cloudinaryPublicId,    status,    "gifUrl": variants[variantId == "site-preview-gif"][0].url,    "posterUrl": variants[variantId == "site-poster-jpg"][0].url  },    post->{      title,      excerpt,      "slug": slug.current    }  }
 export type WELCOME_EMAIL_QUERY_RESULT =
   | {
-      enabled: null;
-      subject: null;
-      previewText: null;
-      intro: null;
-      confirmationSubject: null;
-      confirmationBody: null;
-      video: null;
-      post: null;
+      enabled: null
+      subject: null
+      previewText: null
+      intro: null
+      confirmationSubject: null
+      confirmationBody: null
+      video: null
+      post: null
     }
   | {
-      enabled: null;
-      subject: null;
-      previewText: null;
-      intro: null;
-      confirmationSubject: null;
-      confirmationBody: null;
-      video: null;
+      enabled: null
+      subject: null
+      previewText: null
+      intro: null
+      confirmationSubject: null
+      confirmationBody: null
+      video: null
       post: {
-        title: string | null;
-        excerpt: string | null;
-        slug: string | null;
-      } | null;
+        title: string | null
+        excerpt: string | null
+        slug: string | null
+      } | null
     }
   | {
-      enabled: null;
-      subject: string | null;
-      previewText: string | null;
-      intro: BlockContent | null;
-      confirmationSubject: null;
-      confirmationBody: null;
+      enabled: null
+      subject: string | null
+      previewText: string | null
+      intro: BlockContent | null
+      confirmationSubject: null
+      confirmationBody: null
       video: {
-        _id: string;
-        title: string | null;
-        cloudinaryPublicId: string | null;
-        status:
-          | "failed"
-          | "ready"
-          | "rendering"
-          | "replaced"
-          | "uploading"
-          | null;
-        gifUrl: string | null;
-        posterUrl: string | null;
-      } | null;
+        _id: string
+        title: string | null
+        cloudinaryPublicId: string | null
+        status: 'failed' | 'ready' | 'rendering' | 'replaced' | 'uploading' | null
+        gifUrl: string | null
+        posterUrl: string | null
+      } | null
       post: {
-        title: string | null;
-        excerpt: string | null;
-        slug: string | null;
-      } | null;
+        title: string | null
+        excerpt: string | null
+        slug: string | null
+      } | null
     }
   | {
-      enabled: boolean | null;
-      subject: string | null;
-      previewText: string | null;
-      intro: BlockContent | null;
-      confirmationSubject: string | null;
-      confirmationBody: string | null;
+      enabled: boolean | null
+      subject: string | null
+      previewText: string | null
+      intro: BlockContent | null
+      confirmationSubject: string | null
+      confirmationBody: string | null
       video: {
-        _id: string;
-        title: string | null;
-        cloudinaryPublicId: string | null;
-        status:
-          | "failed"
-          | "ready"
-          | "rendering"
-          | "replaced"
-          | "uploading"
-          | null;
-        gifUrl: string | null;
-        posterUrl: string | null;
-      } | null;
+        _id: string
+        title: string | null
+        cloudinaryPublicId: string | null
+        status: 'failed' | 'ready' | 'rendering' | 'replaced' | 'uploading' | null
+        gifUrl: string | null
+        posterUrl: string | null
+      } | null
       post: {
-        title: string | null;
-        excerpt: string | null;
-        slug: string | null;
-      } | null;
+        title: string | null
+        excerpt: string | null
+        slug: string | null
+      } | null
     }
-  | null;
+  | null
 
 // Query TypeMap
-import "@sanity/client";
-declare module "@sanity/client" {
+declare global {
   interface SanityQueries {
-    '\n  *[_type == "post" && defined(slug.current)] | order(publishedAt desc){\n    _id,\n    title,\n    slug,\n    publishedAt,\n    excerpt,\n    mainImage,\n    "authorName": author->name,\n    "preview": *[_type == "video" && post._ref == ^._id && status == "ready" && defined(cloudinaryUrl)] | order((template == "article-promo") desc, renderedAt desc)[0]{\n      "previewVideoUrl": variants[variantId == "site-mp4"][0].url,\n      "posterUrl": variants[variantId == "site-poster-jpg"][0].url\n    }\n  }\n': ALL_POSTS_QUERY_RESULT;
-    '\n  *[_type == "post" && slug.current == $slug][0]{\n    _id,\n    title,\n    slug,\n    publishedAt,\n    excerpt,\n    body,\n    "authorName": author->name,\n    "authorImageUrl": author->image.asset->url,\n    mainImage,\n    "videos": *[_type == "video" && post._ref == ^._id && status == "ready" && defined(cloudinaryUrl)] | order(renderedAt desc){\n      _id,\n      title,\n      template,\n      format,\n      duration,\n      width,\n      height,\n      cloudinaryUrl,\n      cloudinaryPublicId,\n      renderStartedAt,\n      renderedAt,\n      "podcastUrl": variants[variantId == "podcast-mp3"][0].url,\n      "posterUrl": variants[variantId == "site-poster-jpg"][0].url,\n      "ogImageUrl": variants[variantId == "og-image-jpg"][0].url,\n      "youtubeUrl": variants[variantId == "youtube-1080p-mp4"][0].url,\n      "siteMp4Url": variants[variantId == "site-mp4"][0].url,\n      \n  variants[]{variantId, surface, format, url, width, height}\n\n    }\n  }\n': SINGLE_POST_QUERY_RESULT;
-    '\n  *[_type == "video" && status == "ready" && defined(cloudinaryUrl)] | order(renderedAt desc){\n    _id,\n    title,\n    template,\n    format,\n    duration,\n    width,\n    height,\n    cloudinaryUrl,\n    cloudinaryPublicId,\n    renderedAt,\n    "posterUrl": variants[variantId == "site-poster-jpg"][0].url,\n    "siteMp4Url": variants[variantId == "site-mp4"][0].url,\n    \n  variants[]{variantId, surface, format, url, width, height}\n,\n    "post": post->{title, slug}\n  }\n': ALL_VIDEOS_QUERY_RESULT;
-    '\n  *[_type == "video" && template == "article-narrated" && status == "ready" && count(variants[variantId == "podcast-mp3"]) > 0] | order(renderedAt desc){\n    _id,\n    title,\n    duration,\n    renderedAt,\n    "audioUrl": variants[variantId == "podcast-mp3"][0].url,\n    "post": post->{title, excerpt, "slug": slug.current}\n  }\n': PODCAST_FEED_QUERY_RESULT;
-    '\n  *[_type == "post" && defined(slug.current)] | order(publishedAt desc){\n    "slug": slug.current,\n    title,\n    excerpt,\n    publishedAt,\n    _updatedAt,\n    "video": *[_type == "video" && post._ref == ^._id && status == "ready" && defined(cloudinaryUrl) && template != "article-promo"] | order((template == "article-narrated") desc, renderedAt desc)[0]{\n      title,\n      cloudinaryUrl,\n      "posterUrl": variants[variantId == "site-poster-jpg"][0].url\n    }\n  }\n': SITEMAP_QUERY_RESULT;
-    '\n  *[_type == "post" && slug.current == $slug][0]{\n    "chunks": voiceoverChunks[]{text, durationSeconds, words[]{text, start, end}}\n  }\n': POST_CAPTIONS_QUERY_RESULT;
-    '\n  *[_type == "video" && status == "ready" && defined(cloudinaryPublicId)] | order(renderedAt desc)[0...12]{\n    _id,\n    title,\n    template,\n    width,\n    height,\n    cloudinaryPublicId\n  }\n': PLAYGROUND_VIDEOS_QUERY_RESULT;
-    '\n  *[_type == "newsletter" && _id == $id][0]{\n  _id,\n  _rev,\n  _updatedAt,\n  title,\n  subject,\n  previewText,\n  intro,\n  recipientSelection,\n  status,\n  lastTestSentAt,\n  sentAt,\n  recipientCount,\n  resendBroadcastId,\n  video->{\n    _id,\n    title,\n    cloudinaryPublicId,\n    status,\n    "gifUrl": variants[variantId == "site-preview-gif"][0].url,\n    "posterUrl": variants[variantId == "site-poster-jpg"][0].url\n  },\n  post->{\n    title,\n    excerpt,\n    "slug": slug.current,\n    publishedAt,\n    "authorName": author->name\n  }\n}\n': NEWSLETTER_BY_ID_QUERY_RESULT;
-    '\n  *[_type == "newsletter" && _id in [$draftId, $baseId]] | order(_updatedAt desc)[0]{\n  _id,\n  _rev,\n  _updatedAt,\n  title,\n  subject,\n  previewText,\n  intro,\n  recipientSelection,\n  status,\n  lastTestSentAt,\n  sentAt,\n  recipientCount,\n  resendBroadcastId,\n  video->{\n    _id,\n    title,\n    cloudinaryPublicId,\n    status,\n    "gifUrl": variants[variantId == "site-preview-gif"][0].url,\n    "posterUrl": variants[variantId == "site-poster-jpg"][0].url\n  },\n  post->{\n    title,\n    excerpt,\n    "slug": slug.current,\n    publishedAt,\n    "authorName": author->name\n  }\n}\n': NEWSLETTER_BY_EITHER_ID_QUERY_RESULT;
-    '\n  *[_id == "welcomeEmail"][0]{\n    enabled,\n    subject,\n    previewText,\n    intro,\n    confirmationSubject,\n    confirmationBody,\n    video->{\n    _id,\n    title,\n    cloudinaryPublicId,\n    status,\n    "gifUrl": variants[variantId == "site-preview-gif"][0].url,\n    "posterUrl": variants[variantId == "site-poster-jpg"][0].url\n  },\n    post->{\n      title,\n      excerpt,\n      "slug": slug.current\n    }\n  }\n': WELCOME_EMAIL_QUERY_RESULT;
+    '\n  *[_type == "post" && defined(slug.current)] | order(publishedAt desc){\n    _id,\n    title,\n    slug,\n    publishedAt,\n    excerpt,\n    mainImage,\n    "authorName": author->name,\n    "preview": *[_type == "video" && post._ref == ^._id && status == "ready" && defined(cloudinaryUrl)] | order((template == "article-promo") desc, renderedAt desc)[0]{\n      "previewVideoUrl": variants[variantId == "site-mp4"][0].url,\n      "posterUrl": variants[variantId == "site-poster-jpg"][0].url\n    }\n  }\n': ALL_POSTS_QUERY_RESULT
+    '\n  *[_type == "post" && slug.current == $slug][0]{\n    _id,\n    title,\n    slug,\n    publishedAt,\n    excerpt,\n    body,\n    "authorName": author->name,\n    "authorImageUrl": author->image.asset->url,\n    mainImage,\n    "videos": *[_type == "video" && post._ref == ^._id && status == "ready" && defined(cloudinaryUrl)] | order(renderedAt desc){\n      _id,\n      title,\n      template,\n      format,\n      duration,\n      width,\n      height,\n      cloudinaryUrl,\n      cloudinaryPublicId,\n      renderStartedAt,\n      renderedAt,\n      "podcastUrl": variants[variantId == "podcast-mp3"][0].url,\n      "posterUrl": variants[variantId == "site-poster-jpg"][0].url,\n      "ogImageUrl": variants[variantId == "og-image-jpg"][0].url,\n      "youtubeUrl": variants[variantId == "youtube-1080p-mp4"][0].url,\n      "siteMp4Url": variants[variantId == "site-mp4"][0].url,\n      \n  variants[]{variantId, surface, format, url, width, height}\n\n    }\n  }\n': SINGLE_POST_QUERY_RESULT
+    '\n  *[_type == "video" && status == "ready" && defined(cloudinaryUrl)] | order(renderedAt desc){\n    _id,\n    title,\n    template,\n    format,\n    duration,\n    width,\n    height,\n    cloudinaryUrl,\n    cloudinaryPublicId,\n    renderedAt,\n    "posterUrl": variants[variantId == "site-poster-jpg"][0].url,\n    "siteMp4Url": variants[variantId == "site-mp4"][0].url,\n    \n  variants[]{variantId, surface, format, url, width, height}\n,\n    "post": post->{title, slug}\n  }\n': ALL_VIDEOS_QUERY_RESULT
+    '\n  *[_type == "video" && template == "article-narrated" && status == "ready" && count(variants[variantId == "podcast-mp3"]) > 0] | order(renderedAt desc){\n    _id,\n    title,\n    duration,\n    renderedAt,\n    "audioUrl": variants[variantId == "podcast-mp3"][0].url,\n    "post": post->{title, excerpt, "slug": slug.current}\n  }\n': PODCAST_FEED_QUERY_RESULT
+    '\n  *[_type == "post" && defined(slug.current)] | order(publishedAt desc){\n    "slug": slug.current,\n    title,\n    excerpt,\n    publishedAt,\n    _updatedAt,\n    "video": *[_type == "video" && post._ref == ^._id && status == "ready" && defined(cloudinaryUrl) && template != "article-promo"] | order((template == "article-narrated") desc, renderedAt desc)[0]{\n      title,\n      cloudinaryUrl,\n      "posterUrl": variants[variantId == "site-poster-jpg"][0].url\n    }\n  }\n': SITEMAP_QUERY_RESULT
+    '\n  *[_type == "post" && slug.current == $slug][0]{\n    "chunks": voiceoverChunks[]{text, durationSeconds, words[]{text, start, end}}\n  }\n': POST_CAPTIONS_QUERY_RESULT
+    '\n  *[_type == "video" && status == "ready" && defined(cloudinaryPublicId)] | order(renderedAt desc)[0...12]{\n    _id,\n    title,\n    template,\n    width,\n    height,\n    cloudinaryPublicId\n  }\n': PLAYGROUND_VIDEOS_QUERY_RESULT
+    '\n  *[_type == "newsletter" && _id == $id][0]{\n  _id,\n  _rev,\n  _updatedAt,\n  title,\n  subject,\n  previewText,\n  intro,\n  recipientSelection,\n  status,\n  lastTestSentAt,\n  sentAt,\n  recipientCount,\n  resendBroadcastId,\n  video->{\n    _id,\n    title,\n    cloudinaryPublicId,\n    status,\n    "gifUrl": variants[variantId == "site-preview-gif"][0].url,\n    "posterUrl": variants[variantId == "site-poster-jpg"][0].url\n  },\n  post->{\n    title,\n    excerpt,\n    "slug": slug.current,\n    publishedAt,\n    "authorName": author->name\n  }\n}\n': NEWSLETTER_BY_ID_QUERY_RESULT
+    '\n  *[_type == "newsletter" && _id in [$draftId, $baseId]] | order(_updatedAt desc)[0]{\n  _id,\n  _rev,\n  _updatedAt,\n  title,\n  subject,\n  previewText,\n  intro,\n  recipientSelection,\n  status,\n  lastTestSentAt,\n  sentAt,\n  recipientCount,\n  resendBroadcastId,\n  video->{\n    _id,\n    title,\n    cloudinaryPublicId,\n    status,\n    "gifUrl": variants[variantId == "site-preview-gif"][0].url,\n    "posterUrl": variants[variantId == "site-poster-jpg"][0].url\n  },\n  post->{\n    title,\n    excerpt,\n    "slug": slug.current,\n    publishedAt,\n    "authorName": author->name\n  }\n}\n': NEWSLETTER_BY_EITHER_ID_QUERY_RESULT
+    '\n  *[_id == "welcomeEmail"][0]{\n    enabled,\n    subject,\n    previewText,\n    intro,\n    confirmationSubject,\n    confirmationBody,\n    video->{\n    _id,\n    title,\n    cloudinaryPublicId,\n    status,\n    "gifUrl": variants[variantId == "site-preview-gif"][0].url,\n    "posterUrl": variants[variantId == "site-poster-jpg"][0].url\n  },\n    post->{\n      title,\n      excerpt,\n      "slug": slug.current\n    }\n  }\n': WELCOME_EMAIL_QUERY_RESULT
   }
+}
+// Lets @sanity/client releases that predate the global registry read it too
+declare module '@sanity/client' {
+  interface SanityQueries extends globalThis.SanityQueries {}
 }

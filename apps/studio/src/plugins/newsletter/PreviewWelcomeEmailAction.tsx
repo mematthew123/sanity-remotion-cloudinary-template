@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import type {DocumentActionComponent, DocumentActionDescription, DocumentActionProps} from 'sanity'
-import {EyeOpenIcon} from '@sanity/icons'
+import {EyeOpenIcon} from '@sanity/icons/EyeOpen'
 import {useStudioUserToken} from '../../lib/useStudioClient'
 import {EmailPreviewIframe} from './EmailPreviewIframe'
 

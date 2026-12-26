@@ -1,4 +1,4 @@
-import {defineQuery} from 'next-sanity'
+import {defineQuery, type StegaBranded} from 'next-sanity'
 import type {
   ALL_POSTS_QUERY_RESULT,
   SINGLE_POST_QUERY_RESULT,
@@ -87,7 +87,7 @@ export const ALL_VIDEOS_QUERY = defineQuery(/* groq */ `
 export type PostListItem = ALL_POSTS_QUERY_RESULT[number]
 export type SinglePost = NonNullable<SINGLE_POST_QUERY_RESULT>
 
-export type PostVideo = SinglePost['videos'][number]
+export type PostVideo = StegaBranded<SinglePost['videos'][number]>
 
 export type VideoListItem = ALL_VIDEOS_QUERY_RESULT[number]
 
